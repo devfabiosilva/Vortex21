@@ -77,7 +77,7 @@ ifneq ("$(wildcard $(CURDIR)/$(JNI_LIB_PATH)/$(JNI_LIB))","")
 	@echo "Nothing to do. $(JNI_LIB)"
 else
 	@echo "Compiling Java 11 wrapper"
-	@$(CC) -o $(JNI_LIB_PATH)/$(JNI_LIB) -shared $(JAVA_FLAG) -I/usr/lib/jvm/java-11-openjdk-amd64/include -I/usr/lib/jvm/java-11-openjdk-amd64/include/linux w21_validator.c w21_deserializer.c core/cws_bson_utils.c core/cws_utils.c w21_config.c w21_events.c w21_input.c w21_messages.c w21_errors.c stdsoap2.c  witsml21C_o3_native_shared.o wrappers/java/parser.c -I. -Icore/include -Iwrappers/java -lbson-shared-${MONGO_C_BRANCH} -Lcore/lib -DNOHTTP -DVERGEN -D$(STAT) -Wall
+	@$(CC) -o $(JNI_LIB_PATH)/$(JNI_LIB) -shared $(JAVA_FLAG) -I/usr/lib/jvm/default-java/include -I/usr/lib/jvm/default-java/include/linux w21_validator.c w21_deserializer.c core/cws_bson_utils.c core/cws_utils.c w21_config.c w21_events.c w21_input.c w21_messages.c w21_errors.c stdsoap2.c  witsml21C_o3_native_shared.o wrappers/java/parser.c -I. -Icore/include -Iwrappers/java -lbson-shared-${MONGO_C_BRANCH} -Lcore/lib -DNOHTTP -DVERGEN -D$(STAT) -Wall
 	strip --strip-unneeded $(JNI_LIB_PATH)/$(JNI_LIB)
 	@echo "Finished"
 endif
