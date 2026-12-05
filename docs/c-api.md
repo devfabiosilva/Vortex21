@@ -67,8 +67,6 @@ int main(void)
 
 ## Enabling the regex validator
 
-`ENABLE_REGEX_VALIDATOR` is a private implementation flag and must not be passed directly to `w21_config_new`.
-
 The public usage is:
 
 ```c
@@ -79,4 +77,5 @@ if (err != 0) {
 }
 ```
 
-A complete example is available in [`examples/c/shared/main.c`](https://github.com/devfabiosilva/Vortex21/blob/master/examples/c/shared/main.c). 
+A complete example is available in [`examples/c/shared/main.c`](https://github.com/devfabiosilva/Vortex21/blob/master/examples/c/shared/main.c).
+

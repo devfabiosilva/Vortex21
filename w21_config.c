@@ -3,8 +3,6 @@
 #include <w21_messages.h>
 #include <time.h>
 #include <malloc.h>
-
-//ADD C LOCALE: Temporary implementation for mitigate this problem: https://jira.mongodb.org/browse/CDRIVER-6377
 #include <locale.h>
 
 inline uint64_t w21_version()

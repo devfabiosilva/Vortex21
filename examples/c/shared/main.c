@@ -3,7 +3,6 @@
 #include <cws_utils.h>
 #include <w21_input.h>
 #include <w21_deserializer.h>
-//#include <locale.h>
 
 int main(int argc, char **argv)
 {
