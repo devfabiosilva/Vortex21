@@ -9,6 +9,8 @@ static W21_ERROR_DETAIL w21_error_list[] =
     SET_W21_ERROR_DETAIL(E_W21_UNABLE_TO_ALLOC_GSOAP_INSTANCE, "Could not initialize gSoap instance")
     SET_W21_ERROR_DETAIL(E_W21_INVALID_REFERENCE_POINTER, "C WITSML 2.1 pointer is invalid")
     SET_W21_ERROR_DETAIL(E_W21_CONFIG_ALREADY_ALLOCD, "Pointer has alread alloc'd object")
+    SET_W21_ERROR_DETAIL(E_W21_INVALID_INPUT_OPTION, "Input configuration (input_config) has invalid input option(s)")
+    SET_W21_ERROR_DETAIL(E_W21_INVALID_OUTPUT_OPTION_NOT_IMPLEMENTED, "Output configuration (output_config) is not implemented yet. Set to 0")
     SET_W21_ERROR_DETAIL(E_W21_REQUIRE_PATH_AND_FILENAME, "Input Witsml 2.1: Is require path and file name")
     SET_W21_ERROR_DETAIL(E_W21_ERROR_OPENING_FILE, "Input WITSML 2.1 document: Could not open document")
     SET_W21_ERROR_DETAIL(E_W21_ERROR_ALLOC_W21_OBJECT_STRUCT, "Unable to alloc memory to WITSML 2.1 object")

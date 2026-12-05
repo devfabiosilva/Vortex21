@@ -50,6 +50,9 @@ C_LIB_PATH=$(CURDIR)
 C_SIMPLE_EXAMPLE_PATH=$(CURDIR)/examples/c/shared
 C_SIMPLE_EXAMPLE_EXECUTE=vortex21
 
+C_OTHER_EXAMPLES=$(C_SIMPLE_EXAMPLE_PATH)/01_basic_initialization.c
+C_OTHER_EXAMPLES_EXEC=$(C_OTHER_EXAMPLES:.c=)
+
 # all: jni go cs
 all: mvn_install
 
@@ -109,11 +112,21 @@ ifneq ("$(wildcard $(C_SIMPLE_EXAMPLE_PATH)/$(C_SIMPLE_EXAMPLE_EXECUTE))","")
 	@echo "Already compiled. Skip"
 	pwd && cd $(C_SIMPLE_EXAMPLE_PATH) && LD_LIBRARY_PATH=$(C_LIB_PATH):$$LD_LIBRARY_PATH ./"$(C_SIMPLE_EXAMPLE_EXECUTE)" Log.xml
 else
-	@$(CC) -o $(C_SIMPLE_EXAMPLE_PATH)/$(C_SIMPLE_EXAMPLE_EXECUTE) $(FLAG) $(C_SIMPLE_EXAMPLE_PATH)/main.c -I. -Icore/include -Wall -L. -lw21 
+	@$(CC) -o $(C_SIMPLE_EXAMPLE_PATH)/$(C_SIMPLE_EXAMPLE_EXECUTE) $(FLAG) $(C_SIMPLE_EXAMPLE_PATH)/main.c -I. -Icore/include -Wall -L. -lw21
 	pwd && cd $(C_SIMPLE_EXAMPLE_PATH) && LD_LIBRARY_PATH=$(C_LIB_PATH):$$LD_LIBRARY_PATH ./"$(C_SIMPLE_EXAMPLE_EXECUTE)" Log.xml
 endif
 	@echo "C Examples finished"
 
+c_other_examples: $(C_OTHER_EXAMPLES_EXEC)
+
+$(C_OTHER_EXAMPLES_EXEC): %: %.c c_lib
+	$(CC) $(FLAG) -I. -Icore/include -Wall $< -L$(CURDIR) -lw21 -o $@
+
+run_other_examples: c_other_examples
+	@for bin in $(C_OTHER_EXAMPLES_EXEC); do \
+		echo "=== Executing $$bin ==="; \
+		LD_LIBRARY_PATH=$(CURDIR) "$$bin" || exit 1; \
+	done
 
 .PHONY:
 install_bson:
@@ -238,5 +251,11 @@ ifneq ("$(wildcard $(C_SIMPLE_EXAMPLE_PATH)/$(C_SIMPLE_EXAMPLE_EXECUTE))","")
 	@echo "Cleaned C examples"
 else
 	@echo "Nothing to do with C examples"
+endif
+
+ifeq ($(wildcard $(C_OTHER_EXAMPLES_EXEC)),)
+	@echo "Empty C other examples, nothing to remove."
+else
+	rm -f $(wildcard $(C_OTHER_EXAMPLES_EXEC))
 endif
 

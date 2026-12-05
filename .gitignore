@@ -23,6 +23,7 @@ core/include/bson
 
 
 examples/c/shared/vortex21
+examples/c/shared/01_basic_initialization
 
 # Object files
 *.o
