@@ -320,7 +320,7 @@ int w21_config_new(struct soap **soap, uint64_t in_config, uint64_t out_config)
     config->in_config = SOAP_C_UTFSTRING|in_config;
     config->out_config = out_config;
 
-    *soap = soap_new2((int)in_config, (int)out_config);
+    *soap = soap_new2((int)config->in_config, (int)config->out_config);
 
     if (!(*soap)) {
         free((void *)config);
