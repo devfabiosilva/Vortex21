@@ -6,9 +6,7 @@
     { tag, #tag, message },
 
 static W21_ERROR_DETAIL cs_w21_err_list[] = {
-    SET_CS_ERROR_LIST(E_CS_W21_ERROR_INVALID_INPUT_OPTION, "Unable to initialize. Check if input option is valid")
-    SET_CS_ERROR_LIST(E_CS_W21_ERROR_INVALID_NOT_IMPLEMENTED_YET, "Output option: Feature not implemented yet. Set out_options = 0")
-    SET_CS_ERROR_LIST(E_CS_W21_INSTANCE_ALREADY_INITIALIZED, "C WITSML 2.1 instance is already initialized in .NET class")
+    // Reserved for add error detail list
     {0, NULL, NULL}
 };
 
@@ -19,22 +17,6 @@ static W21_ERROR_DETAIL cs_w21_error_UNKNOWN = {
 };
 
 #undef SET_CS_ERROR_LIST
-
-int cs_w21_config_new(struct soap **soap, uint64_t in_config, uint64_t out_config)
-{
-    if ((*soap) == NULL) {
-        if (out_config == 0) {
-            if (((~(SOAP_XML_STRICT|SOAP_XML_IGNORENS)) & in_config) == 0)
-                return w21_config_new(soap, SOAP_C_UTFSTRING|in_config, SOAP_IO_BUFFER|SOAP_XML_NIL|out_config);
-
-            return E_CS_W21_ERROR_INVALID_INPUT_OPTION;
-        }
-
-        return E_CS_W21_ERROR_INVALID_NOT_IMPLEMENTED_YET;
-    }
-
-    return E_CS_W21_INSTANCE_ALREADY_INITIALIZED;
-}
 
 uint64_t cs_w21_get_xml_strict()
 {
@@ -48,18 +30,21 @@ uint64_t cs_w21_get_xml_ignorens()
 
 W21_ERROR_DETAIL *cs_w21_get_error_detail(int err)
 {
-    W21_ERROR_DETAIL *list = &cs_w21_err_list[0];
+    W21_ERROR_DETAIL *list = w21_get_error_detail(err);
+
+    if (list)
+      return list;
+
+    list = &cs_w21_err_list[0];
 
     while (list->tag) {
-        if (list->err != err)
-            list++;
-        else
-            return list;
+        if (list->err == err)
+           return list;
+
+        list++;
     }
 
-    list = w21_get_error_detail(err);
-
-    return (list)?list:(&cs_w21_error_UNKNOWN);
+    return &cs_w21_error_UNKNOWN;
 }
 
 char *cs_w21_get_fault_string(struct soap *soap)
@@ -99,10 +84,7 @@ const char *cs_w21_get_input_object_name(struct soap *soap)
 {
     const char *res = w21_get_input_object_name(soap);
 
-    if (res)
-        return res;
-
-    return "Object not parsed yet or unknown object";
+    return (res)?res:"Object not parsed yet or unknown object";
 }
 
 const char *cs_w21_version_str()

@@ -304,13 +304,20 @@ int w21_config_new(struct soap **soap, uint64_t in_config, uint64_t out_config)
     if (*soap != NULL)
       return E_W21_CONFIG_ALREADY_ALLOCD;
 
+    if ((~(SOAP_XML_STRICT|SOAP_XML_IGNORENS)) & in_config)
+      return E_W21_INVALID_INPUT_OPTION;
+
+    if (out_config != 0)
+      return E_W21_INVALID_OUTPUT_OPTION_NOT_IMPLEMENTED;
+
     W21_CONFIG *config;
     if (posix_memalign((void **)&config, 64, sizeof(W21_CONFIG)))
       return E_W21_UNABLE_TO_CREATE_CONFIG;
 
     memset((void *)config, 0, sizeof(W21_CONFIG));
 
-    config->in_config = in_config;
+    // SOAP_C_UTFSTRING input is enabled by default because BSON uses utf8 functions for strings
+    config->in_config = SOAP_C_UTFSTRING|in_config;
     config->out_config = out_config;
 
     *soap = soap_new2((int)in_config, (int)out_config);
@@ -320,7 +327,6 @@ int w21_config_new(struct soap **soap, uint64_t in_config, uint64_t out_config)
         return E_W21_UNABLE_TO_ALLOC_GSOAP_INSTANCE;
     }
 
-    //novo
     if ((config->in_bson_object_alloc = CWS_BSON_NEW) == NULL) {
         soap_free(*soap);
         free((void *)config);

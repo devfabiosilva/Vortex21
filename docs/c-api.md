@@ -22,7 +22,6 @@ Initializes a Vortex21 instance and allocates the `soap` structure.
 
 Example input flags:
 
-- `SOAP_C_UTFSTRING`: Enables UTF-8 parsing.
 - `SOAP_XML_STRICT`: Enables strict XML handling.
 - `SOAP_XML_IGNORENS`: Ignores XML namespaces.
 
@@ -46,7 +45,7 @@ int main(void)
 
     int err = w21_config_new(
         &soap,
-        SOAP_C_UTFSTRING | SOAP_XML_STRICT | SOAP_XML_IGNORENS,
+        SOAP_XML_STRICT | SOAP_XML_IGNORENS,
         0
     );
 

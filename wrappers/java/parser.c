@@ -645,7 +645,7 @@ JNIEXPORT void JNICALL Java_org_w21parser_W21ParserLoader_jniInit(
         if (locker->thread_ctx == NULL) {
           if (posix_memalign((void **)&locker->thread_ctx, 64, sizeof(JNI_W21_ParserContext)) == 0) {
             memset(locker->thread_ctx, 0, sizeof(JNI_W21_ParserContext));
-            if ((err = w21_config_new(&locker->thread_ctx->soap, SOAP_C_UTFSTRING|(uint64_t)inputConfig, SOAP_IO_BUFFER | SOAP_XML_NIL | (uint64_t)outputConfig)) == 0) {
+            if ((err = w21_config_new(&locker->thread_ctx->soap, (uint64_t)inputConfig, (uint64_t)outputConfig)) == 0) {
               locker->thread_ctx->magic = W21_PARSER_MAGIC;
               locker->thread_ctx->status = JNI_W21_Init;
               locker->withResourceStats = (bool)hasResourceStats;

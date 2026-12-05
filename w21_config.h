@@ -177,6 +177,8 @@ typedef struct witsml21_contract_t {
 typedef int (*f_in_root_element_cb)(struct soap *, int);
 
 // BEGIN IN CONFIG
+
+// This FLAG SHOULD BE USED only in w21_enable_input_rules_validator. Don't use it
 #define ENABLE_REGEX_VALIDATOR 0x8000000000000000
 
 // END IN CONFIG
@@ -253,11 +255,6 @@ typedef struct w21_config_t {
 int w21_config_new(struct soap **, uint64_t, uint64_t);
 void w21_config_free(struct soap **);
 void w21_recycle(struct soap *);
-/*
-int in_witsml21_BhaRun(struct soap *, const char *, size_t);
-#define in_witsml21_BhaRunA(soap, xml) parseWitsml21_BhaRun(soap, xml, strlen(xml))
-int in_witsml21_BhaRun_from_file(struct soap *, const char *);
-*/
 
 struct c_json_str_t *w21_get_json(struct soap *);
 struct c_bson_serialized_t *w21_bson_serialize(struct soap *);

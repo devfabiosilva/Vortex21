@@ -94,7 +94,7 @@ public partial class W21Parser: IDisposable
     [LibraryImport("w21cs", EntryPoint = "cs_w21_get_xml_ignorens")]
     private static partial ulong GetXmlIgnoreNS();
 
-    [LibraryImport("w21cs", EntryPoint = "cs_w21_config_new")]
+    [LibraryImport("w21cs", EntryPoint = "w21_config_new")]
     private static partial int W21ConfigNew(ref nint soap, ulong in_opts, ulong out_opts);
 
     [LibraryImport("w21cs", EntryPoint = "w21_config_free")]

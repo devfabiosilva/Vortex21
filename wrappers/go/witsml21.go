@@ -70,7 +70,7 @@ type W21Config struct {
 
 func W21ConfigNew(inOptions int, outOptions int) (*W21Config, error) {
 	var nativeSoap *C.struct_soap
-	status := int(C.go_w21_config_new(
+	status := int(C.w21_config_new(
 		(**C.struct_soap)(unsafe.Pointer(&nativeSoap)),
 		C.uint64_t(inOptions),
 		C.uint64_t(outOptions),

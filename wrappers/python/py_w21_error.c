@@ -8,6 +8,8 @@ static W21_ERROR_DETAIL py_w21_error_detail_list[] =
     {0, NULL, NULL}
 };
 
+_Static_assert((sizeof(py_w21_error_detail_list)/sizeof(py_w21_error_detail_list[0])) > 1, "py_w21_error_detail_list should not be empty");
+
 static W21_ERROR_DETAIL _py_w21_unknown_error = {
     .err = -10000,
     .tag = "<NOT FOUND TAG>",

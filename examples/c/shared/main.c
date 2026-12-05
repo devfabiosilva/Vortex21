@@ -9,29 +9,6 @@ int main(int argc, char **argv)
 {
   printf("\nVortex 21 WITSML 2.1 BSON parser\n");
 
-//Testing locale effect on JSON string format
-/*
-  if (setlocale(LC_ALL, "pt_BR.UTF-8") == NULL) {
-    // Fallback
-    setlocale(LC_ALL, "Portuguese_Brazil"); 
-    printf("\nUnable to set locale");
-    return -10;
-  }
-*/
-/*
-import org.bson.json.JsonWriterSettings;
-import org.bson.json.JsonMode;
-
-
-JsonWriterSettings settings = JsonWriterSettings.builder()
-    .outputMode(JsonMode.RELAXED)
-    .build();
-
-String jsonString = seuBsonDocument.toJson(settings);
-
-*/
-  //printf("Número com vírgula: %'.2f\n", 1234567.89);
-
   if (argc > 2)
     printf("\nToo many arguments\n");
   else if (argc != 2)
@@ -42,7 +19,7 @@ String jsonString = seuBsonDocument.toJson(settings);
     int err;
     struct soap *soap = NULL;
 
-    if ((err = w21_config_new(&soap, SOAP_C_UTFSTRING|SOAP_XML_STRICT|SOAP_XML_IGNORENS, 0))) {
+    if ((err = w21_config_new(&soap, SOAP_XML_STRICT|SOAP_XML_IGNORENS, 0))) {
       printf("\nUnable to initialize instance %d\n", err);
       return err;
     }
