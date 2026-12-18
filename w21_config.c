@@ -310,8 +310,8 @@ int w21_config_new(struct soap **soap, uint64_t in_config, uint64_t out_config)
    __builtin_cpu_init();
 
     #ifdef __AVX512F__
-      if (!__builtin_cpu_supports("avx512f"))
-        return W21_AVX512_UNSUPPORTED;
+    if (!__builtin_cpu_supports("avx512f"))
+       return W21_AVX512_UNSUPPORTED;
     #endif
     #ifdef __AVX512VL__
     if (!__builtin_cpu_supports("avx512vl"))
@@ -322,16 +322,16 @@ int w21_config_new(struct soap **soap, uint64_t in_config, uint64_t out_config)
       return W21_AVX512_UNSUPPORTED;
     #endif
     #ifdef __AVX512CD__
-      if (!__builtin_cpu_supports("avx512cd"))
-        return W21_AVX512_UNSUPPORTED;
+    if (!__builtin_cpu_supports("avx512cd"))
+      return W21_AVX512_UNSUPPORTED;
     #endif
     #ifdef __AVX512DQ__
-      if (!__builtin_cpu_supports("avx512dq"))
-        return W21_AVX512_UNSUPPORTED;
+    if (!__builtin_cpu_supports("avx512dq"))
+      return W21_AVX512_UNSUPPORTED;
     #endif
     #ifdef __AVX2__
-      if (!__builtin_cpu_supports("avx2"))
-        return W21_AVX2_UNSUPPORTED;
+    if (!__builtin_cpu_supports("avx2"))
+      return W21_AVX2_UNSUPPORTED;
     #endif
   #elif defined(_MSC_VER)
      #error "Windows DLL version not implemented yet"

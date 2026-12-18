@@ -11,7 +11,9 @@ MONGO_C_GIT=https://github.com/mongodb/mongo-c-driver.git
 MONGO_C_BRANCH=2.5.10
 MONGO_C_DIR=$(CURDIR)/third-party/mongo-c-driver
 
-FLAG=-lpthread -Wno-stringop-truncation -O3 -fPIC -march=x86-64-v4 -fno-plt -Wl,--exclude-libs,libbson-shared-${MONGO_C_BRANCH}.a -D$(STAT) -DCWS_$(ENDIAN)_ENDIAN
+#-march=x86-64-v4
+
+FLAG=-lpthread -Wno-stringop-truncation -O3 -fPIC -march=native -fno-plt -Wl,--exclude-libs,libbson-shared-${MONGO_C_BRANCH}.a -D$(STAT) -DCWS_$(ENDIAN)_ENDIAN
 #DEBUG_FLAG=-g -fsanitize=address,leak -DSOAP_DEBUG $(FLAG)
 
 #TODO Eliminate unused symbols in .so
