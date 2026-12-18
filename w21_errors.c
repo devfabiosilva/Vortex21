@@ -40,6 +40,9 @@ static W21_ERROR_DETAIL w21_error_list[] =
     SET_W21_ERROR_DETAIL(E_W21_ERROR_END_APPEND_DOUBLE, "In: Error end append double object parsing")
     // TODO Add error tag and description to allow human understand what 
     // is happening without undestand parser structure
+    SET_W21_ERROR_DETAIL(W21_UNABLE_TO_ALLOCATE_USER_MEMORY, "No system memory")
+    SET_W21_ERROR_DETAIL(W21_AVX512_UNSUPPORTED, "This CPU does not support AVX512. Please, recompile source code with gcc -O2 -march=x86-64")
+    SET_W21_ERROR_DETAIL(W21_AVX2_UNSUPPORTED, "This CPU does not support AVX2. Please, recompile source code with gcc -O2 -march=x86-64")
     {0, NULL, NULL}
 };
 //#undef SET_W21_ERROR_DETAIL

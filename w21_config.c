@@ -294,8 +294,50 @@ const char *w21_get_input_object_name(struct soap *soap)
     return NULL;
 }
 
+#if (defined(__x86_64__) || defined(_M_X64)) && (defined(__GNUC__) || defined(__clang__))
+  #define W21_NO_SIMD __attribute__((target("no-avx,no-avx2,no-avx512f")))
+#else
+  #define W21_NO_SIMD
+#endif
+
+W21_NO_SIMD
 int w21_config_new(struct soap **soap, uint64_t in_config, uint64_t out_config)
 {
+
+#if defined(__x86_64__) || defined(_M_X64)
+  #if defined(__GNUC__) || defined(__clang__)
+
+   __builtin_cpu_init();
+
+    #ifdef __AVX512F__
+      if (!__builtin_cpu_supports("avx512f"))
+        return W21_AVX512_UNSUPPORTED;
+    #endif
+    #ifdef __AVX512VL__
+    if (!__builtin_cpu_supports("avx512vl"))
+      return W21_AVX512_UNSUPPORTED;
+    #endif
+    #ifdef __AVX512BW__
+    if (!__builtin_cpu_supports("avx512bw"))
+      return W21_AVX512_UNSUPPORTED;
+    #endif
+    #ifdef __AVX512CD__
+      if (!__builtin_cpu_supports("avx512cd"))
+        return W21_AVX512_UNSUPPORTED;
+    #endif
+    #ifdef __AVX512DQ__
+      if (!__builtin_cpu_supports("avx512dq"))
+        return W21_AVX512_UNSUPPORTED;
+    #endif
+    #ifdef __AVX2__
+      if (!__builtin_cpu_supports("avx2"))
+        return W21_AVX2_UNSUPPORTED;
+    #endif
+  #elif defined(_MSC_VER)
+     #error "Windows DLL version not implemented yet"
+  #endif
+#endif
+
     if (soap == NULL)
       return E_W21_INVALID_REFERENCE_POINTER;
 
@@ -312,7 +354,8 @@ int w21_config_new(struct soap **soap, uint64_t in_config, uint64_t out_config)
     if (posix_memalign((void **)&config, 64, sizeof(W21_CONFIG)))
       return E_W21_UNABLE_TO_CREATE_CONFIG;
 
-    memset((void *)config, 0, sizeof(W21_CONFIG));
+    //memset((void *)config, 0, sizeof(W21_CONFIG));
+    __builtin_memset((void *)config, 0, sizeof(W21_CONFIG)); // This memset ommits any avx intructions
 
     // SOAP_C_UTFSTRING input is enabled by default because BSON uses utf8 functions for strings
     config->in_config = SOAP_C_UTFSTRING|in_config;
