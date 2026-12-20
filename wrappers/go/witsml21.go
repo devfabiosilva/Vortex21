@@ -11,8 +11,7 @@ package main
 #cgo LDFLAGS: -L${SRCDIR}/c_src/lib -lw21go
 #include <w21go.h>
 #include <go_w21_errors.h>
-#include <w21_input.h>
-#include <w21_deserializer.h>
+#include <Vortex21.h>
 */
 import "C"
 import (

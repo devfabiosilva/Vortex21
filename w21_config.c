@@ -693,44 +693,4 @@ int w21_hard_summary_##name##_end(struct soap *soap) \
 W21_HARD_SUMMARY_PARSE_BUILD(parse)
 W21_HARD_SUMMARY_PARSE_BUILD(parse_json)
 
-/*
-int w21_hard_summary_parse_begin(struct soap *soap)
-{
-    DECLARE_W21_CONFIG
-    if ((config->hardware_statistics.in_parse_err = clock_gettime(CLOCK_MONOTONIC, &config->hardware_statistics.in_parse_start_time)) == 0) {
-        struct mallinfo2 mi;
-        mi = mallinfo2();
-
-        config->hardware_statistics.in_parse_mem_start = mi.uordblks;
-        config->hardware_statistics.in_parse_start_cycles = get_cycles();
-    }
-
-    return config->hardware_statistics.in_parse_err;
-}
-
-int w21_hard_summary_parse_end(struct soap *soap)
-{
-    DECLARE_W21_CONFIG
-    if (config->hardware_statistics.in_parse_err == 0) {
-        struct timespec end_time;
-        config->hardware_statistics.in_parse_err = clock_gettime(CLOCK_MONOTONIC, &end_time);
-
-        if (config->hardware_statistics.in_parse_err == 0) {
-            config->hardware_statistics.in_parse_total_nanos = 
-                (end_time.tv_sec - config->hardware_statistics.in_parse_start_time.tv_sec) * 1E9 +
-                (end_time.tv_nsec - config->hardware_statistics.in_parse_start_time.tv_nsec);
-
-            struct mallinfo2 mi;
-            mi = mallinfo2();
-
-            config->hardware_statistics.in_parse_mem_delta = mi.uordblks - config->hardware_statistics.in_parse_mem_start;
-            if (config->hardware_statistics.in_parse_mem_delta < 0)
-                config->hardware_statistics.in_parse_mem_delta = 0;
-            config->hardware_statistics.in_parse_total_cycles = get_cycles() - config->hardware_statistics.in_parse_start_cycles;
-        }
-    }
-
-    return config->hardware_statistics.in_parse_err;
-}
-*/
 #endif

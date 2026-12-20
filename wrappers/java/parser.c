@@ -1,8 +1,5 @@
 #include <jni.h>
-#include <w21_config.h>
-#include <w21_input.h>
-#include <w21_deserializer.h>
-#include <w21_validator.h>
+#include <Vortex21.h>
 #include <time.h>
 #include <pthread.h>
 #include <malloc.h>

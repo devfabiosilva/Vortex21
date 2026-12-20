@@ -1,7 +1,7 @@
 #define PY_SSIZE_T_CLEAN
 #include <Python.h>
 #include <modules_macros.h>
-#include <w21_config.h>
+#include <Vortex21.h>
 #include <py_w21_errors.h>
 
 typedef struct {

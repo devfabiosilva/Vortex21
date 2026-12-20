@@ -52,14 +52,13 @@ Returns `0` on success. A nonzero value indicates an initialization error.
 
 ### Lifecycle
 
-After successful initialization, release the instance by calling `w21_config_free(&soap)`. Do not release the structure directly with `free()`.
+After successful initialization, release the instance by calling `w21_config_free(&soap)`.
 
 ### Example
 
 ```c
 #include <stdio.h>
-#include <w21_config.h>
-#include <w21_errors.h>
+#include <Vortex21.h>
 
 int main(void)
 {

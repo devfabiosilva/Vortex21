@@ -1,6 +1,5 @@
 #include <w21_cserrors.h>
-#include <w21_config.h>
-#include <w21_errors.h>
+#include <Vortex21.h>
 
 #define SET_CS_ERROR_LIST(tag, message) \
     { tag, #tag, message },

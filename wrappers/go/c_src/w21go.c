@@ -1,5 +1,5 @@
 #include <w21go.h>
-#include <w21_validator.h>
+#include <Vortex21.h>
 #include <go_w21_errors.h>
 
 int go_get_w21_error(struct soap *soap)

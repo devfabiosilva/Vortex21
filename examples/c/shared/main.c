@@ -1,8 +1,5 @@
 #include <stdio.h>
-#include <w21_config.h>
-#include <cws_utils.h>
-#include <w21_input.h>
-#include <w21_deserializer.h>
+#include <Vortex21.h>
 
 int main(int argc, char **argv)
 {
