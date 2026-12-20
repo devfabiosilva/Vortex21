@@ -1,5 +1,26 @@
 # C API
 
+## Execution Lifecycle & Memory Model
+
+Vortex21 follows an explicit **5-stage pipeline** backed by an **recycling model**. Instead of allocating and freeing parser state per document, callers initialize a single `struct soap *` context once and recycle its internal memory pool across multiple validation and parsing cycles.
+
+```text
+    [1. Initialize] ──► w21_config_new(&soap, ...)
+           │            (Optional: w21_enable_input_rules_validator(soap))
+           ▼
+┌─► [2. Validate] ────► Validate WITSML 2.1 XML input (structure / schema / rules)
+│          │
+│          ├── (Invalid) ─────────────────────────────┐
+│          ▼ (Valid)                                  │
+│   [3. Parse] ───────► Parse WITSML 2.1 XML to BSON or JSON (+ optional statistics)
+│          │                                          │
+│          ▼◄─────────────────────────────────────────┘
+└── [4. Recycle] ─────► Reset internal memory arena without OS free/GC overhead
+           │
+           ▼ (when finished processing batch)
+    [5. Finalize] ────► w21_config_free(&soap)
+```
+
 ## `w21_config_new`
 
 ```c
