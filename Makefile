@@ -8,7 +8,7 @@ CURDIR=$(PWD)
 INCLUDEDIR=$(CURDIR)/core/include
 
 MONGO_C_GIT=https://github.com/mongodb/mongo-c-driver.git
-MONGO_C_BRANCH=2.5.10
+MONGO_C_BRANCH=2.6.1
 MONGO_C_DIR=$(CURDIR)/third-party/mongo-c-driver
 
 #-march=x86-64-v4
