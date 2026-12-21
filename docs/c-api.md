@@ -92,6 +92,16 @@ int main(void)
 }
 ```
 
+#### Output
+
+```text
+Example 01- Basic Initialization
+
+Initializes a WISML instance. Returns err = 0 and Alloc'd pointer...
+
+Free all WITSML 2.1 instance in memory.
+```
+
 > `w21_config_new` initializes the instance; it does not parse a document. After initialization, use the appropriate Vortex21 parsing functions.
 
 ## Enabling the regex validator
@@ -293,6 +303,16 @@ void print_error_detail(struct soap *soap)
 
 ```
 
+#### Output
+
+```text
+Example: 02- Read from file
+
+File Log.xml validated successfully !
+Object name: Log
+Free all WITSML 2.1 instance in memory.
+```
+
 Read from file example is available in [`examples/c/shared/02_read_from_file.c`](https://github.com/devfabiosilva/Vortex21/blob/master/examples/c/shared/02_read_from_file.c).
 
 ### Example (Read from stream)
@@ -375,6 +395,16 @@ void print_error_detail(struct soap *soap)
      W21_XML_DETAIL_MSG(soap)
    );
 }
+```
+
+#### Output
+
+```text
+Example: 03- Read from stream
+
+Stream BhaRun validated successfully !
+Object name: BhaRun
+Free all WITSML 2.1 instance in memory.
 ```
 
 Read from file example is available in [`examples/c/shared/03_read_from_stream.c`](https://github.com/devfabiosilva/Vortex21/blob/master/examples/c/shared/03_read_from_stream.c).
