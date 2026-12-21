@@ -108,3 +108,107 @@ if (err != 0) {
 
 A complete example is available in [`examples/c/shared/main.c`](https://github.com/devfabiosilva/Vortex21/blob/master/examples/c/shared/main.c).
 
+
+## Reading WITSML 2.1 Objects
+
+Vortex21 provides read functions for WITSML 2.1 objects. These functions validate and read an object from an XML buffer in memory or from a file.
+
+The function name prefix `cw21rd` means:
+
+- `cw`: C WITSML
+- `21`: WITSML version 2.1
+- `rd`: read
+
+### Read from an XML buffer
+
+```c
+int cw21rd_<OBJECT_NAME>(
+    struct soap *soap,
+    const char *xml,
+    size_t xml_len
+);
+```
+
+| Parameter | Direction | Description |
+|---|---|---|
+| `soap` | Input | Vortex21 context initialized with `w21_config_new`. |
+| `xml` | Input | Pointer to the XML data in memory. |
+| `xml_len` | Input | Length of the XML data in bytes. |
+
+### Read from file
+
+```c
+int cw21rd_<OBJECT_NAME>_from_file(
+    struct soap *soap,
+    const char *filename
+);
+```
+
+| Parameter | Direction | Description |
+|---|---|---|
+| `soap` | Input | Vortex21 context initialized with `w21_config_new`. |
+| `filename` | Input | Path to the XML file. |
+
+
+| Return value | Description |
+|---|---|
+| `0` | The operation completed successfully. |
+| Nonzero | An error occurred. |
+
+
+| WITSML object | In-memory function | File function |
+|---|---|---|
+| `BhaRun` | `cw21rd_BhaRun` | `cw21rd_BhaRun_from_file` |
+| `CementJob` | `cw21rd_CementJob` | `cw21rd_CementJob_from_file` |
+| `CementJobEvaluation` | `cw21rd_CementJobEvaluation` | `cw21rd_CementJobEvaluation_from_file` |
+| `Channel` | `cw21rd_Channel` | `cw21rd_Channel_from_file` |
+| `ChannelKind` | `cw21rd_ChannelKind` | `cw21rd_ChannelKind_from_file` |
+| `ChannelKindDictionary` | `cw21rd_ChannelKindDictionary` | `cw21rd_ChannelKindDictionary_from_file` |
+| `ChannelSet` | `cw21rd_ChannelSet` | `cw21rd_ChannelSet_from_file` |
+| `CuttingsGeology` | `cw21rd_CuttingsGeology` | `cw21rd_CuttingsGeology_from_file` |
+| `CuttingsGeologyInterval` | `cw21rd_CuttingsGeologyInterval` | `cw21rd_CuttingsGeologyInterval_from_file` |
+| `DepthRegImage` | `cw21rd_DepthRegImage` | `cw21rd_DepthRegImage_from_file` |
+| `DownholeComponent` | `cw21rd_DownholeComponent` | `cw21rd_DownholeComponent_from_file` |
+| `DrillReport` | `cw21rd_DrillReport` | `cw21rd_DrillReport_from_file` |
+| `ErrorTerm` | `cw21rd_ErrorTerm` | `cw21rd_ErrorTerm_from_file` |
+| `ErrorTermDictionary` | `cw21rd_ErrorTermDictionary` | `cw21rd_ErrorTermDictionary_from_file` |
+| `FluidsReport` | `cw21rd_FluidsReport` | `cw21rd_FluidsReport_from_file` |
+| `InterpretedGeology` | `cw21rd_InterpretedGeology` | `cw21rd_InterpretedGeology_from_file` |
+| `InterpretedGeologyInterval` | `cw21rd_InterpretedGeologyInterval` | `cw21rd_InterpretedGeologyInterval_from_file` |
+| `Log` | `cw21rd_Log` | `cw21rd_Log_from_file` |
+| `LoggingToolKind` | `cw21rd_LoggingToolKind` | `cw21rd_LoggingToolKind_from_file` |
+| `LoggingToolKindDictionary` | `cw21rd_LoggingToolKindDictionary` | `cw21rd_LoggingToolKindDictionary_from_file` |
+| `MudLogReport` | `cw21rd_MudLogReport` | `cw21rd_MudLogReport_from_file` |
+| `MudlogReportInterval` | `cw21rd_MudlogReportInterval` | `cw21rd_MudlogReportInterval_from_file` |
+| `OpsReport` | `cw21rd_OpsReport` | `cw21rd_OpsReport_from_file` |
+| `PPFGChannel` | `cw21rd_PPFGChannel` | `cw21rd_PPFGChannel_from_file` |
+| `PPFGChannelSet` | `cw21rd_PPFGChannelSet` | `cw21rd_PPFGChannelSet_from_file` |
+| `PPFGLog` | `cw21rd_PPFGLog` | `cw21rd_PPFGLog_from_file` |
+| `Rig` | `cw21rd_Rig` | `cw21rd_Rig_from_file` |
+| `RigUtilization` | `cw21rd_RigUtilization` | `cw21rd_RigUtilization_from_file` |
+| `Risk` | `cw21rd_Risk` | `cw21rd_Risk_from_file` |
+| `ShowEvaluation` | `cw21rd_ShowEvaluation` | `cw21rd_ShowEvaluation_from_file` |
+| `ShowEvaluationInterval` | `cw21rd_ShowEvaluationInterval` | `cw21rd_ShowEvaluationInterval_from_file` |
+| `StimJob` | `cw21rd_StimJob` | `cw21rd_StimJob_from_file` |
+| `StimJobStage` | `cw21rd_StimJobStage` | `cw21rd_StimJobStage_from_file` |
+| `StimPerforationCluster` | `cw21rd_StimPerforationCluster` | `cw21rd_StimPerforationCluster_from_file` |
+| `SurveyProgram` | `cw21rd_SurveyProgram` | `cw21rd_SurveyProgram_from_file` |
+| `Target` | `cw21rd_Target` | `cw21rd_Target_from_file` |
+| `ToolErrorModel` | `cw21rd_ToolErrorModel` | `cw21rd_ToolErrorModel_from_file` |
+| `ToolErrorModelDictionary` | `cw21rd_ToolErrorModelDictionary` | `cw21rd_ToolErrorModelDictionary_from_file` |
+| `Trajectory` | `cw21rd_Trajectory` | `cw21rd_Trajectory_from_file` |
+| `TrajectoryStation` | `cw21rd_TrajectoryStation` | `cw21rd_TrajectoryStation_from_file` |
+| `Tubular` | `cw21rd_Tubular` | `cw21rd_Tubular_from_file` |
+| `WeightingFunction` | `cw21rd_WeightingFunction` | `cw21rd_WeightingFunction_from_file` |
+| `WeightingFunctionDictionary` | `cw21rd_WeightingFunctionDictionary` | `cw21rd_WeightingFunctionDictionary_from_file` |
+| `Well` | `cw21rd_Well` | `cw21rd_Well_from_file` |
+| `Wellbore` | `cw21rd_Wellbore` | `cw21rd_Wellbore_from_file` |
+| `WellboreCompletion` | `cw21rd_WellboreCompletion` | `cw21rd_WellboreCompletion_from_file` |
+| `WellboreGeology` | `cw21rd_WellboreGeology` | `cw21rd_WellboreGeology_from_file` |
+| `WellboreGeometry` | `cw21rd_WellboreGeometry` | `cw21rd_WellboreGeometry_from_file` |
+| `WellboreGeometrySection` | `cw21rd_WellboreGeometrySection` | `cw21rd_WellboreGeometrySection_from_file` |
+| `WellboreMarker` | `cw21rd_WellboreMarker` | `cw21rd_WellboreMarker_from_file` |
+| `WellboreMarkerSet` | `cw21rd_WellboreMarkerSet` | `cw21rd_WellboreMarkerSet_from_file` |
+| `WellCMLedger` | `cw21rd_WellCMLedger` | `cw21rd_WellCMLedger_from_file` |
+| `WellCompletion` | `cw21rd_WellCompletion` | `cw21rd_WellCompletion_from_file` |
+
