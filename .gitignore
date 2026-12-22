@@ -27,6 +27,7 @@ examples/c/shared/01_basic_initialization
 examples/c/shared/02_read_from_file
 examples/c/shared/03_read_from_stream
 examples/c/shared/04_parse
+examples/c/shared/05_recycle
 
 # Object files
 *.o
