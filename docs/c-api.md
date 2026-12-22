@@ -409,3 +409,213 @@ Free all WITSML 2.1 instance in memory.
 
 Read from file example is available in [`examples/c/shared/03_read_from_stream.c`](https://github.com/devfabiosilva/Vortex21/blob/master/examples/c/shared/03_read_from_stream.c).
 
+## Parsing WITSML 2.1 Objects to BSON/JSON
+
+After a WITSML 2.1 object has been read and validated with a `cw21rd_*` function, use the corresponding `bson_read_*21` function to parse the object into the BSON representation held by the Vortex21 context.
+
+```c
+int bson_read_<OBJECT_NAME>21(struct soap *soap);
+```
+
+Pass the same `soap` context used to read and validate the object. Replace `<OBJECT_NAME>` with the WITSML object name.
+
+| WITSML object | Parsing function |
+|---|---|
+| `BhaRun` | `bson_read_BhaRun21` |
+| `CementJob` | `bson_read_CementJob21` |
+| `CementJobEvaluation` | `bson_read_CementJobEvaluation21` |
+| `Channel` | `bson_read_Channel21` |
+| `ChannelKind` | `bson_read_ChannelKind21` |
+| `ChannelKindDictionary` | `bson_read_ChannelKindDictionary21` |
+| `ChannelSet` | `bson_read_ChannelSet21` |
+| `CuttingsGeology` | `bson_read_CuttingsGeology21` |
+| `CuttingsGeologyInterval` | `bson_read_CuttingsGeologyInterval21` |
+| `DepthRegImage` | `bson_read_DepthRegImage21` |
+| `DownholeComponent` | `bson_read_DownholeComponent21` |
+| `DrillReport` | `bson_read_DrillReport21` |
+| `ErrorTerm` | `bson_read_ErrorTerm21` |
+| `ErrorTermDictionary` | `bson_read_ErrorTermDictionary21` |
+| `FluidsReport` | `bson_read_FluidsReport21` |
+| `InterpretedGeology` | `bson_read_InterpretedGeology21` |
+| `InterpretedGeologyInterval` | `bson_read_InterpretedGeologyInterval21` |
+| `Log` | `bson_read_Log21` |
+| `LoggingToolKind` | `bson_read_LoggingToolKind21` |
+| `LoggingToolKindDictionary` | `bson_read_LoggingToolKindDictionary21` |
+| `MudLogReport` | `bson_read_MudLogReport21` |
+| `MudlogReportInterval` | `bson_read_MudlogReportInterval21` |
+| `OpsReport` | `bson_read_OpsReport21` |
+| `PPFGChannel` | `bson_read_PPFGChannel21` |
+| `PPFGChannelSet` | `bson_read_PPFGChannelSet21` |
+| `PPFGLog` | `bson_read_PPFGLog21` |
+| `Rig` | `bson_read_Rig21` |
+| `RigUtilization` | `bson_read_RigUtilization21` |
+| `Risk` | `bson_read_Risk21` |
+| `ShowEvaluation` | `bson_read_ShowEvaluation21` |
+| `ShowEvaluationInterval` | `bson_read_ShowEvaluationInterval21` |
+| `StimJob` | `bson_read_StimJob21` |
+| `StimJobStage` | `bson_read_StimJobStage21` |
+| `StimPerforationCluster` | `bson_read_StimPerforationCluster21` |
+| `SurveyProgram` | `bson_read_SurveyProgram21` |
+| `Target` | `bson_read_Target21` |
+| `ToolErrorModel` | `bson_read_ToolErrorModel21` |
+| `ToolErrorModelDictionary` | `bson_read_ToolErrorModelDictionary21` |
+| `Trajectory` | `bson_read_Trajectory21` |
+| `TrajectoryStation` | `bson_read_TrajectoryStation21` |
+| `Tubular` | `bson_read_Tubular21` |
+| `WeightingFunction` | `bson_read_WeightingFunction21` |
+| `WeightingFunctionDictionary` | `bson_read_WeightingFunctionDictionary21` |
+| `Well` | `bson_read_Well21` |
+| `Wellbore` | `bson_read_Wellbore21` |
+| `WellboreCompletion` | `bson_read_WellboreCompletion21` |
+| `WellboreGeology` | `bson_read_WellboreGeology21` |
+| `WellboreGeometry` | `bson_read_WellboreGeometry21` |
+| `WellboreGeometrySection` | `bson_read_WellboreGeometrySection21` |
+| `WellboreMarker` | `bson_read_WellboreMarker21` |
+| `WellboreMarkerSet` | `bson_read_WellboreMarkerSet21` |
+| `WellCMLedger` | `bson_read_WellCMLedger21` |
+| `WellCompletion` | `bson_read_WellCompletion21` |
+
+### Return value
+
+| Return value | Description |
+|---|---|
+| `0` | Parsing completed successfully. |
+| Nonzero | An error occurred. |
+
+### Example
+
+This example reads and validates a `Log` object from a file, then parses it into BSON serialized and JSON string:
+
+```c
+#include <stdio.h>
+#include <Vortex21.h>
+
+void print_error_detail(struct soap *);
+
+int main(int argc, char **argv)
+{
+  (void)argc;
+  (void)argv;
+
+  // [1. Initialize]
+  struct soap *soap = NULL; // Pointer must be initialized to NULL
+
+  fprintf(stdout, "\nExample: 04- Parse\n");
+
+  int err = w21_config_new(
+    &soap,
+    SOAP_XML_STRICT | SOAP_XML_IGNORENS,
+    0
+  );
+
+  if (err != 0) {
+    fprintf(stderr, "\nUnable to initialize Vortex21");
+    W21_ERROR_DETAIL *err_detail = w21_get_error_detail(err); // Get detailed error description. soap pointer is NULL. We must know what is happening
+    (err_detail)?fprintf(stderr, "\nError: %d\nType: %s\nDetail: %s\n", err, err_detail->tag, err_detail->detail):fprintf(stderr, "\nUnknown error %d\n", err);
+    return err;
+  }
+
+  // Optional. Very restrict mode. Validates rdw212__UuidString, rdw212__QualifiedType and rdw212__TimeZone
+  if ((err = w21_enable_input_rules_validator(soap))) {
+    print_error_detail(soap);
+    goto main_exit;
+  }
+
+  // [2. Validate] -> Validate WITSML 2.1 XML input File or String (structure / schema / rules)
+
+  //if ((err = cw21rd_Log(soap, BHARUN_OBJ, BHARUN_OBJ_LEN))) { // From memory
+  if ((err = cw21rd_Log_from_file(soap, "examples/c/shared/Log.xml"))) { // From file
+    fprintf(stderr, "\nUnable reading from stream");
+    print_error_detail(soap);
+    goto main_exit;
+  }
+
+  const char *object_name = w21_get_input_object_name(soap);
+  object_name = (object_name)?(object_name):"Unknown object";
+
+  fprintf(stdout, "\nStream %s validated successfully !\n", object_name);
+
+  //[3. Parse]
+
+  // Now, with all object validated in memory we are able to parse to BSON object into memory
+  if ((err = bson_read_Log21(soap))) {
+    fprintf(stderr, "\nUnable to parse %s", object_name);
+    print_error_detail(soap);
+    goto main_exit;
+  }
+
+  // At this step we can parse to BSON serialized or JSON string...
+
+  // Get alloc'd BSON bytes
+  struct c_bson_serialized_t *bson_ser = w21_bson_serialize(soap);
+
+  if (bson_ser == NULL) {
+    fprintf(stderr, "\nUnable to parse BSON serialized");
+    print_error_detail(soap);
+    goto main_exit;
+  }
+
+  fprintf(stdout, "\nBSON serialized pointer at %p with %lu bytes", bson_ser->bson, bson_ser->bson_size);
+
+  // Get alloc'd JSON string
+  struct c_json_str_t *json_ptr = w21_get_json(soap);
+
+  if (json_ptr == NULL) {
+    fprintf(stderr, "\nUnable to parse JSON string");
+    print_error_detail(soap);
+    goto main_exit;
+  }
+
+  fprintf(stdout, "\nJSON serialized pointer at %p with length %lu bytes\n\n%s\n", json_ptr->json, json_ptr->json_len, json_ptr->json);
+
+  //[4. Recycle]
+  // Recycle code goes here
+
+main_exit:
+
+  //[5. Finalize]
+  fprintf(stdout, "\nFree all WITSML 2.1 instance in memory.\n");
+  w21_config_free(&soap);
+
+  return err;
+}
+
+void print_error_detail(struct soap *soap)
+{
+   fprintf(
+     stderr,
+     "\nError: %d"
+     "\nError detail: %s"
+     "\nXML Error detail: %s\n",
+     W21_ERROR(soap),
+     W21_DETAIL_MSG(soap),
+     W21_XML_DETAIL_MSG(soap)
+   );
+}
+
+```
+
+After successful parsing, the example uses `w21_bson_serialize(soap)` to obtain serialized BSON bytes. It also uses `w21_get_json(soap)` to obtain a JSON representation. See [`examples/c/shared/04_parse.c`](https://github.com/devfabiosilva/Vortex21/blob/master/examples/c/shared/04_parse.c) for the complete example.
+
+#### Output
+
+```text
+Example: 04- Parse
+
+Stream Log validated successfully !
+
+BSON serialized pointer at 0x559c74cbdf40 with 58100 bytes
+JSON serialized pointer at 0x559c74ccdf50 with length 64583 bytes
+
+{ "Log" : { "#attributes" : { "uuid" : "523e4568-e89b-12d3-a456-426614174000", "schemaVersion" : "any version", "objectVersion" : "any object version" }, "Aliases" : [ { "#attributes" : { "authority" : "log authority" }, "Identifier" : "Log identifier", "IdentifierKind" : "Log indentifier kind", "Description" : "\n     Log description (max 2000 char allowed)\n    ", "EffectiveDateTime" : { "$date" : "2026-01-05T18:39:47Z" }, "TerminationDateTime" : { "$date" : "2026-02-05T19:39:48Z" } } ], "Citation" : { "Title" : "\n     Citation title string (max 256 chars)\n    ", "Originator" : "b", "Creation" : { "$date" : "2026-02-05T19:39:47Z" }, "Format" : "c", "Editor" : "d", "LastUpdate" : { "$date" : "2026-01-15T18:49:44Z" }, "Description" : "Description in Log Citation", "EditorHistory" : [
+
+...
+...
+...
+
+"LocatorUrl" : [ "http://www.example.com/schema/anyURILogWellbore1", "http://www.example.com/schema/anyURILogWellbore2" ], "ExtensionNameValue" : [ { "Name" : "Name in LogWellbore", "Value" : { "#attributes" : { "uom" : "LogWellboreUom" }, "#value" : "LogWellboreValue" }, "MeasureClass" : "thermodynamic temperature per thermodynamic temperature", "DTim" : { "$date" : "2010-01-05T08:09:07Z" }, "Index" : 7718776, "Description" : "Desc in LogWellboreValue" } ] } } }
+
+Free all WITSML 2.1 instance in memory.
+
+```
+

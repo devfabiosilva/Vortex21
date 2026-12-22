@@ -1,5 +1,4 @@
 #include <stdio.h>
-#include "bha_run.h"
 #include <Vortex21.h>
 
 void print_error_detail(struct soap *);
