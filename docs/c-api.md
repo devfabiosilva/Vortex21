@@ -619,3 +619,44 @@ Free all WITSML 2.1 instance in memory.
 
 ```
 
+## Recycling the Context
+
+After finishing a document's validation and parsing, call `w21_recycle(soap)` before processing another document with the same context. Recycling clears the previous document's state and prepares the context for another validation and parsing cycle. The initialized context can then be reused; call `w21_config_free(&soap)` only when processing is finished.
+
+```c
+void w21_recycle(struct soap *soap);
+```
+
+`w21_recycle` returns no value. It is not a replacement for `w21_config_free`: use `w21_recycle` between documents, and use `w21_config_free` to release the context when it is no longer needed. Consume or copy any per-document results you need before recycling the context.
+
+### Example
+
+This example follows the lifecycle shown in [`examples/c/shared/05_recycle.c`](https://github.com/devfabiosilva/Vortex21/blob/master/examples/c/shared/05_recycle.c): it parses one document, recycles the context, and then processes another document.
+
+```c
+// First document has already been read and validated.
+if ((err = bson_read_Log21(soap)) != 0) {
+    /* Handle the parsing error. */
+    goto cleanup;
+}
+
+// Retrieve and consume/copy any BSON or JSON results needed for this document.
+
+w21_recycle(soap);
+
+// Reuse the same context for the next document.
+if ((err = cw21rd_BhaRun(soap, xml, xml_len)) != 0) {
+    /* Handle the validation/read error. */
+    goto cleanup;
+}
+
+if ((err = bson_read_BhaRun21(soap)) != 0) {
+    /* Handle the parsing error. */
+    goto cleanup;
+}
+
+cleanup:
+w21_config_free(&soap);
+```
+
+See the complete implementation in [`examples/c/shared/05_recycle.c`](https://github.com/devfabiosilva/Vortex21/blob/master/examples/c/shared/05_recycle.c).
