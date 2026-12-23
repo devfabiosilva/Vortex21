@@ -629,6 +629,8 @@ void w21_recycle(struct soap *soap);
 
 `w21_recycle` returns no value. It is not a replacement for `w21_config_free`: use `w21_recycle` between documents, and use `w21_config_free` to release the context when it is no longer needed. Consume or copy any per-document results you need before recycling the context.
 
+> **Warning:** `w21_recycle` resets and deallocates the memory used by the results returned from `w21_get_json()` and `w21_bson_serialize()`. Do not use those results or their pointers after calling `w21_recycle()`. Consume or copy the JSON or BSON data before recycling the context.
+
 ### Example
 
 This example follows the lifecycle shown in [`examples/c/shared/05_recycle.c`](https://github.com/devfabiosilva/Vortex21/blob/master/examples/c/shared/05_recycle.c): it parses one document, recycles the context, and then processes another document.
