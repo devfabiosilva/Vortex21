@@ -796,3 +796,74 @@ void print_error_detail(struct soap *soap)
 
 ```
 
+## Auto-Detect Mode
+
+Auto-detect mode identifies the WITSML 2.1 object type from the document while reading it, then validates the document without requiring the caller to choose an object-specific read function. Use the same `struct soap *` context for reading, parsing, and retrieving the results.
+
+### Read and validate from a file
+
+```c
+int cw21rd_AutoDetect_from_file(struct soap *soap, const char *filename);
+```
+
+Reads the XML document from `filename`, detects its WITSML 2.1 object type on the fly, and validates it.
+
+| Parameter | Direction | Description |
+|---|---|---|
+| `soap` | Input | Vortex21 context initialized with `w21_config_new`. |
+| `filename` | Input | Path to the WITSML 2.1 XML file. |
+
+### Read and validate from an in-memory buffer
+
+```c
+int cw21rd_AutoDetect(
+    struct soap *soap,
+    const char *xml,
+    size_t xml_len
+);
+```
+
+Reads the XML document from memory, detects its WITSML 2.1 object type on the fly, and validates it.
+
+| Parameter | Direction | Description |
+|---|---|---|
+| `soap` | Input | Vortex21 context initialized with `w21_config_new`. |
+| `xml` | Input | Pointer to the XML data in memory. |
+| `xml_len` | Input | Length of the XML data in bytes. |
+
+Both read functions return `0` on success and a nonzero value if an error occurs. After a successful read, `w21_get_input_object_name(soap)` can be used to retrieve the detected object name.
+
+### Parse the detected object to BSON
+
+```c
+int bson_read_AutoDetect21(struct soap *soap);
+```
+
+Call this after a successful auto-detect read and validation. It identifies which WITSML 2.1 C structure was loaded into the context and parses that object into the BSON representation. It returns `0` on success and a nonzero value if parsing fails. Use `w21_bson_serialize(soap)` to retrieve serialized BSON, or `w21_get_json(soap)` to retrieve the JSON representation. Results returned by those functions must be consumed or copied before calling `w21_recycle(soap)`.
+
+### Example
+
+The example below demonstrates auto-detect mode for a file and an in-memory XML buffer. It reuses the context for the second document after recycling it.
+
+```c
+int err = cw21rd_AutoDetect_from_file(soap, "examples/c/shared/Log.xml");
+if (err == 0) {
+    const char *object_name = w21_get_input_object_name(soap);
+    err = bson_read_AutoDetect21(soap);
+    if (err == 0) {
+        struct c_bson_serialized_t *bson = w21_bson_serialize(soap);
+        struct c_json_str_t *json = w21_get_json(soap);
+        /* Consume or copy the results before recycling the context. */
+    }
+}
+
+if (err == 0) {
+    w21_recycle(soap);
+    err = cw21rd_AutoDetect(soap, xml, xml_len);
+    if (err == 0) {
+        err = bson_read_AutoDetect21(soap);
+    }
+}
+```
+
+See [`examples/c/shared/06_autodetect.c`](https://github.com/devfabiosilva/Vortex21/blob/master/examples/c/shared/06_autodetect.c) for the complete example and error handling.
