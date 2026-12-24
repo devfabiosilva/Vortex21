@@ -52,7 +52,7 @@ C_LIB_PATH=$(CURDIR)
 C_SIMPLE_EXAMPLE_PATH=$(CURDIR)/examples/c/shared
 C_SIMPLE_EXAMPLE_EXECUTE=vortex21
 
-C_OTHER_EXAMPLES=$(C_SIMPLE_EXAMPLE_PATH)/01_basic_initialization.c $(C_SIMPLE_EXAMPLE_PATH)/02_read_from_file.c $(C_SIMPLE_EXAMPLE_PATH)/03_read_from_stream.c $(C_SIMPLE_EXAMPLE_PATH)/04_parse.c $(C_SIMPLE_EXAMPLE_PATH)/05_recycle.c $(C_SIMPLE_EXAMPLE_PATH)/06_autodetect.c
+C_OTHER_EXAMPLES=$(C_SIMPLE_EXAMPLE_PATH)/01_basic_initialization.c $(C_SIMPLE_EXAMPLE_PATH)/02_read_from_file.c $(C_SIMPLE_EXAMPLE_PATH)/03_read_from_stream.c $(C_SIMPLE_EXAMPLE_PATH)/04_parse.c $(C_SIMPLE_EXAMPLE_PATH)/05_recycle.c $(C_SIMPLE_EXAMPLE_PATH)/06_autodetect.c $(C_SIMPLE_EXAMPLE_PATH)/07_statistics.c
 C_OTHER_EXAMPLES_EXEC=$(C_OTHER_EXAMPLES:.c=)
 
 # all: jni go cs

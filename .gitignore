@@ -29,6 +29,7 @@ examples/c/shared/03_read_from_stream
 examples/c/shared/04_parse
 examples/c/shared/05_recycle
 examples/c/shared/06_autodetect
+examples/c/shared/07_statistics
 
 # Object files
 *.o
