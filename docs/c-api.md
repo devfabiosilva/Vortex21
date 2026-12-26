@@ -1011,3 +1011,78 @@ void print_error_detail(struct soap *soap)
 ```
 
 See [`examples/c/shared/06_autodetect.c`](https://github.com/devfabiosilva/Vortex21/blob/master/examples/c/shared/06_autodetect.c) for the complete example and error handling.
+
+## Telemetry and Document Statistics
+
+Vortex21 provides optional telemetry when the library is compiled with `WITH_STATISTICS` (for example, by defining `-DWITH_STATISTICS`). The telemetry covers hardware measurements for input reading/validation and BSON or JSON generation, as well as counts of data types in the parsed WITSML document. The statistics declarations and measurement functions are available only in builds with this option enabled.
+
+### Hardware measurements
+
+Use the `w21_hard_summary_*_begin()` and matching `w21_hard_summary_*_end()` functions to measure each operation. Check their return values: `0` indicates success and a nonzero value indicates a measurement error. The example continues processing if measurement setup or completion fails, but those measurements may not be available.
+
+| Operation | Begin / end functions | Statistics fields | CPB calculation |
+|---|---|---|---|
+| Read and validate XML from a file or memory buffer | `w21_hard_summary_read_begin()` / `w21_hard_summary_read_end()` | `in_err`, `in_total_cycles`, `in_total_nanos`, `in_mem_delta` | `in_total_cycles / input_xml_size_bytes` |
+| Parse C structures and serialize to BSON | `w21_hard_summary_parse_begin()` / `w21_hard_summary_parse_end()` | `in_parse_err`, `in_parse_total_cycles`, `in_parse_total_nanos`, `in_parse_mem_delta` | `in_parse_total_cycles / serialized_bson_size_bytes` |
+| Convert the parsed object to a JSON string | `w21_hard_summary_parse_json_begin()` / `w21_hard_summary_parse_json_end()` | `in_parse_json_err`, `in_parse_json_total_cycles`, `in_parse_json_total_nanos`, `in_parse_json_mem_delta` | `in_parse_json_total_cycles / json_length_bytes` |
+
+CPB means cycles per byte. The cycle, time, and memory values are collected independently for each phase; memory fields report the measured memory delta in bytes. The fields are available through `W21_HARDWARE_STATISTICS(soap).<field>`. Check the matching `*_err` field before using a phase's measurements. Ensure the input or output size used as a divisor is nonzero. BSON and JSON conversion measurements are separate; measure JSON only when JSON output is needed.
+
+For the read phase, bracket the appropriate `cw21rd_*` read-and-validate call. For BSON, the recommended measured region includes both `bson_read_<OBJECT_NAME>21(soap)` and `w21_bson_serialize(soap)`. For JSON, bracket `w21_get_json(soap)` with the JSON begin/end calls. The returned serialized BSON or JSON data must be consumed or copied before `w21_recycle(soap)`.
+
+### WITSML document statistics
+
+After parsing, call `w21_get_statistics(soap)` to obtain the document's type counts: `costs`, `strings`, `shorts`, `ints`, `long64s`, `enums`, `arrays`, `booleans`, `doubles`, `date_times`, `measures`, `event_types`, and `total`. These describe the contents of the parsed document, rather than hardware usage. Check that the returned pointer is not `NULL` before accessing its fields.
+
+### Example
+
+This abbreviated example shows the read and BSON measurement sequence. The complete example also measures JSON conversion, reports all hardware counters and document statistics, and handles errors.
+
+```c
+int measure_err = w21_hard_summary_read_begin(soap);
+if (measure_err != 0) {
+    /* Report the measurement error; the example continues without telemetry. */
+}
+
+int err = cw21rd_BhaRun(soap, xml, xml_len);
+if (measure_err == 0) {
+    measure_err = w21_hard_summary_read_end(soap);
+    if (measure_err != 0) {
+        /* Report the measurement error. */
+    }
+}
+if (err != 0) {
+    /* Handle the read/validation error. */
+}
+
+if (err == 0) {
+    measure_err = w21_hard_summary_parse_begin(soap);
+    if (measure_err != 0) {
+        /* Report the measurement error; parsing can still proceed. */
+    }
+
+    err = bson_read_BhaRun21(soap);
+    struct c_bson_serialized_t *bson = NULL;
+    if (err == 0) {
+        bson = w21_bson_serialize(soap);
+        if (bson == NULL) {
+            /* Handle the serialization failure. */
+        }
+    }
+    if (measure_err == 0) {
+        measure_err = w21_hard_summary_parse_end(soap);
+        if (measure_err != 0) {
+            /* Report the measurement error. */
+        }
+    }
+
+    if (err == 0) {
+        struct statistics_t *document_statistics = w21_get_statistics(soap);
+        if (document_statistics != NULL) {
+            /* Read document_statistics->strings, ->arrays, ->total, and other counts. */
+        }
+    }
+}
+```
+
+The functions that begin and end measurements return `0` on success and a nonzero error code otherwise. Hardware measurement status for a completed phase is also available in its corresponding `*_err` field. See [`examples/c/shared/07_statistics.c`](https://github.com/devfabiosilva/Vortex21/blob/master/examples/c/shared/07_statistics.c) for the complete example.
