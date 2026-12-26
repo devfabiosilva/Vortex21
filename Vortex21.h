@@ -12,5 +12,9 @@
 #define W21_DETAIL_MSG(x)     _W21_CONFIG_PTR(x)->detail_message
 #define W21_XML_DETAIL_MSG(x) _W21_CONFIG_PTR(x)->detail_message_xml
 
+#ifdef WITH_STATISTICS
+ #define W21_HARDWARE_STATISTICS(x) _W21_CONFIG_PTR(x)->hardware_statistics
+#endif
+
 #endif
 

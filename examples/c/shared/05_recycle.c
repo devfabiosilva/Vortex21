@@ -2,7 +2,7 @@
 #include "bha_run.h"
 #include <Vortex21.h>
 
-void print_error_detail(struct soap *);
+static void print_error_detail(struct soap *);
 
 #define OTHER_WITSML_DOC "Trying another WITSML 2.1 document ...\n"
 
@@ -89,8 +89,8 @@ main_recycle:
 
   // [2. Validate] -> (Back to step 2): Validate WITSML 2.1 XML input File or String (structure / schema / rules)
 
-   // Loading other document from memory
-   if ((err = cw21rd_BhaRun(soap, BHARUN_OBJ, BHARUN_OBJ_LEN))) {
+  // Loading other document from memory
+  if ((err = cw21rd_BhaRun(soap, BHARUN_OBJ, BHARUN_OBJ_LEN))) {
     fprintf(stdout, "\nUnable reading from stream");
     print_error_detail(soap);
     goto main_exit;
@@ -143,7 +143,7 @@ main_exit:
   return err;
 }
 
-void print_error_detail(struct soap *soap)
+static void print_error_detail(struct soap *soap)
 {
    fprintf(
      stderr,
