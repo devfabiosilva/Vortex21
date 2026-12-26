@@ -222,6 +222,47 @@ int cw21rd_<OBJECT_NAME>_from_file(
 | `WellCMLedger` | `cw21rd_WellCMLedger` | `cw21rd_WellCMLedger_from_file` |
 | `WellCompletion` | `cw21rd_WellCompletion` | `cw21rd_WellCompletion_from_file` |
 
+### Getting the Name of the Read Object
+
+Use `w21_get_input_object_name()` to get the name of the WITSML 2.1 object read and validated by a `cw21rd_<OBJECT_NAME>()` or `cw21rd_<OBJECT_NAME>_from_file()` function. Call it after a successful read. The returned string contains the validated object's name (for example, `"Log"`).
+
+```c
+const char *w21_get_input_object_name(struct soap *soap);
+```
+
+| Return value | Description |
+|---|---|
+| Non-`NULL` string | Name of the WITSML 2.1 object that was successfully read and validated. |
+| `NULL` | An error occurred, or no object has been successfully read yet (including before reading an object). |
+
+The function reports the object name after the read-and-validation step; BSON/JSON parsing is not required to obtain the name. Check the read function's return code before relying on the name. Recycling the context clears the current document state, so call the getter again only after the next successful read.
+
+```c
+#include <stdio.h>
+
+int err = cw21rd_Log_from_file(soap, "examples/c/shared/Log.xml");
+if (err == 0) {
+    const char *object_name = w21_get_input_object_name(soap);
+    if (object_name != NULL) {
+        printf("Validated object: %s\n", object_name);
+    }
+}
+
+// Recycle before reusing the context for another document.
+w21_recycle(soap);
+
+// The same getter can be used after reading an object from memory.
+err = cw21rd_BhaRun(soap, xml, xml_len);
+if (err == 0) {
+    const char *object_name = w21_get_input_object_name(soap);
+    if (object_name != NULL) {
+        printf("Validated object: %s\n", object_name);
+    }
+}
+```
+
+See [`examples/c/shared/08_object_name.c`](https://github.com/devfabiosilva/Vortex21/blob/master/examples/c/shared/08_object_name.c) for the complete example.
+
 ### Example (Read from file)
 
 ```c
