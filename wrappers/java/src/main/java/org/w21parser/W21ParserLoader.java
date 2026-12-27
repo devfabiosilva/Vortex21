@@ -20,17 +20,7 @@ import java.nio.charset.StandardCharsets;
 import static org.w21parser.W21Errors.W21_INVALID_BSON_PARSING_OPTION;
 
 public class W21ParserLoader {
-/*
-    static {
-        try {
-            System.loadLibrary("w21java11");
-        } catch (Throwable e) {
-            System.out.println("JNI example load library error.");
-            System.out.println(e.getMessage());
-            throw e;
-        }
-    }
-*/
+
     static {
         try {
             String libName = "/libw21java11.so";
@@ -3586,7 +3576,7 @@ public class W21ParserLoader {
 
         throw ex;
     }
-
+/*
     public Object parse() throws Exception {
         this.jniParse();
 
@@ -3644,7 +3634,7 @@ public class W21ParserLoader {
 
         throw ex;
     }
-    
+*/    
     public int close() {
         return this.jniClose();
     }
