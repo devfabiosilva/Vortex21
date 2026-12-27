@@ -18,10 +18,10 @@ int main(int argc, char **argv)
   fprintf(
     stdout,
     "\nExample: 09- Vortex21 version & build date\n\n"
-    "\nVortex build date: %s (%zu)"
-    "\nVortex version: %s (%zu)\n\n",
-    build_date_string, build_date,
-    version_string, version
+    "\nVortex build date: %s (%llu)"
+    "\nVortex version: %s (%llu)\n\n",
+    build_date_string, (unsigned long long)build_date,
+    version_string, (unsigned long long)version
   );
 
   return 0;
