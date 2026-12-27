@@ -61,7 +61,6 @@ try {
 }
 ```
 
-This page currently documents installation and initialization. Additional Java API operations will be documented in separate sections as they are covered.
 
 ## Reading WITSML 2.1 Objects
 
