@@ -31,6 +31,7 @@ examples/c/shared/05_recycle
 examples/c/shared/06_autodetect
 examples/c/shared/07_statistics
 examples/c/shared/08_object_name
+examples/c/shared/09_version
 
 # Object files
 *.o
