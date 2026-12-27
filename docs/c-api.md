@@ -1127,3 +1127,52 @@ if (err == 0) {
 ```
 
 The functions that begin and end measurements return `0` on success and a nonzero error code otherwise. Hardware measurement status for a completed phase is also available in its corresponding `*_err` field. See [`examples/c/shared/07_statistics.c`](https://github.com/devfabiosilva/Vortex21/blob/master/examples/c/shared/07_statistics.c) for the complete example.
+
+## Library Version and Build Date
+
+Vortex21 provides functions to retrieve its version and build date as `uint64_t` values, and corresponding functions that return human-readable strings.
+
+```c
+uint64_t w21_version(void);
+uint64_t w21_build_date(void);
+const char *w21_version_str(uint64_t *version);
+const char *w21_build_date_str(uint64_t *build_date);
+```
+
+| Function | Description |
+|---|---|
+| `w21_version()` | Returns the library version in its encoded `uint64_t` representation. |
+| `w21_build_date()` | Returns the build date in its encoded `uint64_t` representation. |
+| `w21_version_str(version)` | Returns a human-readable version string. Pass a pointer to a version value to format that value, or `NULL` to get the current library version as a human-readable string. |
+| `w21_build_date_str(build_date)` | Returns a human-readable build-date string. Pass a pointer to a build-date value to format that value, or `NULL` to get the current library build date as a human-readable string. |
+
+The string functions return `const char *`; they provide the readable string as a return value. The numeric functions are useful when the encoded values themselves are needed.
+
+### Example
+
+```c
+#include <stdio.h>
+#include <Vortex21.h>
+
+int main(void)
+{
+    uint64_t build_date = w21_build_date();
+    uint64_t version = w21_version();
+
+    const char *build_date_string = w21_build_date_str(&build_date);
+    const char *version_string = w21_version_str(&version);
+
+    printf("Vortex21 build date: %s (%llu)\n",
+           build_date_string, (unsigned long long)build_date);
+    printf("Vortex21 version: %s (%llu)\n",
+           version_string, (unsigned long long)version);
+
+    // Passing NULL returns a human-readable string for the current value.
+    printf("Current build date: %s\n", w21_build_date_str(NULL));
+    printf("Current version: %s\n", w21_version_str(NULL));
+
+    return 0;
+}
+```
+
+See [`examples/c/shared/09_version.c`](https://github.com/devfabiosilva/Vortex21/blob/master/examples/c/shared/09_version.c) for the complete example.
