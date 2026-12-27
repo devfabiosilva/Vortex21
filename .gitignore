@@ -12,6 +12,8 @@ test_perf
 wrappers/java/target/
 wrappers/java/.idea/
 examples/java/app/SimpleExample/target/
+examples/java/01-initialization/target
+
 *.jar
 
 # C third-party libraries

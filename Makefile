@@ -55,6 +55,9 @@ C_SIMPLE_EXAMPLE_EXECUTE=vortex21
 C_OTHER_EXAMPLES=$(C_SIMPLE_EXAMPLE_PATH)/01_basic_initialization.c $(C_SIMPLE_EXAMPLE_PATH)/02_read_from_file.c $(C_SIMPLE_EXAMPLE_PATH)/03_read_from_stream.c $(C_SIMPLE_EXAMPLE_PATH)/04_parse.c $(C_SIMPLE_EXAMPLE_PATH)/05_recycle.c $(C_SIMPLE_EXAMPLE_PATH)/06_autodetect.c $(C_SIMPLE_EXAMPLE_PATH)/07_statistics.c $(C_SIMPLE_EXAMPLE_PATH)/08_object_name.c $(C_SIMPLE_EXAMPLE_PATH)/09_version.c
 C_OTHER_EXAMPLES_EXEC=$(C_OTHER_EXAMPLES:.c=)
 
+JAVA_EXAMPLE_PATH=$(CURDIR)/examples/java
+JAVA_OTHER_EXAMPLES=$(JAVA_EXAMPLE_PATH)/01-initialization
+
 # all: jni go cs
 all: mvn_install
 
@@ -128,6 +131,12 @@ run_other_examples: c_other_examples
 	@for bin in $(C_OTHER_EXAMPLES_EXEC); do \
 		echo "=== Executing $$bin ==="; \
 		LD_LIBRARY_PATH=$(CURDIR) "$$bin" || exit 1; \
+	done
+
+run_other_java_examples: mvn_install
+	@for ex in $(JAVA_OTHER_EXAMPLES); do \
+		echo "=== Executing $$ex ==="; \
+		mvn -f "$$ex/pom.xml" compile exec:java -Dexec.mainClass="org.example.Main"; \
 	done
 
 .PHONY:
@@ -260,4 +269,13 @@ ifeq ($(wildcard $(C_OTHER_EXAMPLES_EXEC)),)
 else
 	rm -f $(wildcard $(C_OTHER_EXAMPLES_EXEC))
 endif
+
+	@for ex in $(JAVA_OTHER_EXAMPLES); do \
+		if [ -d "$$ex/target" ]; then \
+			echo "=== Cleaning $$ex ==="; \
+			mvn -f "$$ex/pom.xml" clean || exit 1; \
+		else \
+			echo "=== Skipping $$ex (no target directory) ==="; \
+		fi; \
+	done
 
