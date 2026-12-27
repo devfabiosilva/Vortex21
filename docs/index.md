@@ -7,3 +7,4 @@ Vortex21 provides high-performance validation and parsing for WITSML 2.1 object 
 ## Contents
 
 - [C API](c-api.md)
+- [Java API](java-api.md)
