@@ -62,3 +62,127 @@ try {
 ```
 
 This page currently documents installation and initialization. Additional Java API operations will be documented in separate sections as they are covered.
+
+## Reading WITSML 2.1 Objects
+
+`W21ParserLoader` provides methods to read and validate WITSML 2.1 XML from a file or from a Java `String` held in memory. Each read clears the previous parser state before processing the next document. You can select the input object explicitly with a `W21Object` enum value or let Vortex21 detect it automatically.
+
+### Reading from a file
+
+```java
+void readFromFile(String path) throws IOException, W21Exception;
+void readFromFile(String path, W21Object inputObject)
+    throws IOException, W21Exception;
+```
+
+The overload that takes only `path` uses `W21Object.AUTODETECT`. To select an object explicitly, pass the corresponding enum value:
+
+```java
+parser.readFromFile("path/to/Log.xml", W21ParserLoader.W21Object.Log);
+```
+
+### Reading from memory
+
+```java
+void readFromStream(String xml) throws W21Exception;
+void readFromStream(String xml, W21Object inputObject) throws W21Exception;
+```
+
+The overload that takes only `xml` uses `W21Object.AUTODETECT`. To select an object explicitly, pass the corresponding enum value:
+
+```java
+parser.readFromStream(logXml, W21ParserLoader.W21Object.Log);
+```
+
+Despite its name, `readFromStream` accepts a Java `String`, not a `java.io.InputStream`; the wrapper encodes the string as UTF-8 before passing it to the native reader.
+
+### Object type selection
+
+`W21Object` is a nested enum in `W21ParserLoader`. For explicit type selection, use one of the object-specific values below. `AUTODETECT` lets Vortex21 identify the WITSML object type from the document on the fly.
+
+```java
+W21ParserLoader.W21Object.AUTODETECT
+W21ParserLoader.W21Object.BhaRun
+W21ParserLoader.W21Object.CementJob
+W21ParserLoader.W21Object.CementJobEvaluation
+W21ParserLoader.W21Object.Channel
+W21ParserLoader.W21Object.ChannelKind
+W21ParserLoader.W21Object.ChannelKindDictionary
+W21ParserLoader.W21Object.ChannelSet
+W21ParserLoader.W21Object.CuttingsGeology
+W21ParserLoader.W21Object.CuttingsGeologyInterval
+W21ParserLoader.W21Object.DepthRegImage
+W21ParserLoader.W21Object.DownholeComponent
+W21ParserLoader.W21Object.DrillReport
+W21ParserLoader.W21Object.ErrorTerm
+W21ParserLoader.W21Object.ErrorTermDictionary
+W21ParserLoader.W21Object.FluidsReport
+W21ParserLoader.W21Object.InterpretedGeology
+W21ParserLoader.W21Object.InterpretedGeologyInterval
+W21ParserLoader.W21Object.Log
+W21ParserLoader.W21Object.LoggingToolKind
+W21ParserLoader.W21Object.LoggingToolKindDictionary
+W21ParserLoader.W21Object.MudLogReport
+W21ParserLoader.W21Object.MudlogReportInterval
+W21ParserLoader.W21Object.OpsReport
+W21ParserLoader.W21Object.PPFGChannel
+W21ParserLoader.W21Object.PPFGChannelSet
+W21ParserLoader.W21Object.PPFGLog
+W21ParserLoader.W21Object.Rig
+W21ParserLoader.W21Object.RigUtilization
+W21ParserLoader.W21Object.Risk
+W21ParserLoader.W21Object.ShowEvaluation
+W21ParserLoader.W21Object.ShowEvaluationInterval
+W21ParserLoader.W21Object.StimJob
+W21ParserLoader.W21Object.StimJobStage
+W21ParserLoader.W21Object.StimPerforationCluster
+W21ParserLoader.W21Object.SurveyProgram
+W21ParserLoader.W21Object.Target
+W21ParserLoader.W21Object.ToolErrorModel
+W21ParserLoader.W21Object.ToolErrorModelDictionary
+W21ParserLoader.W21Object.Trajectory
+W21ParserLoader.W21Object.TrajectoryStation
+W21ParserLoader.W21Object.Tubular
+W21ParserLoader.W21Object.WeightingFunction
+W21ParserLoader.W21Object.WeightingFunctionDictionary
+W21ParserLoader.W21Object.Well
+W21ParserLoader.W21Object.Wellbore
+W21ParserLoader.W21Object.WellboreCompletion
+W21ParserLoader.W21Object.WellboreGeology
+W21ParserLoader.W21Object.WellboreGeometry
+W21ParserLoader.W21Object.WellboreGeometrySection
+W21ParserLoader.W21Object.WellboreMarker
+W21ParserLoader.W21Object.WellboreMarkerSet
+W21ParserLoader.W21Object.WellCMLedger
+W21ParserLoader.W21Object.WellCompletion
+```
+
+Pass the enum value matching the XML document's root object when using an explicit overload. The selected type determines which native reader is called; a mismatch can cause a validation or type error. Both overloads read and validate the document. They throw `W21Exception` if Vortex21 reports a read or validation error. The file overload can also throw `IOException` if the file cannot be read.
+
+### Examples
+
+Read and validate a known object from a file:
+
+```java
+parser.readFromFile("path/to/Log.xml", W21ParserLoader.W21Object.Log);
+```
+
+Read and validate a known object from a string in memory:
+
+```java
+parser.readFromStream(logXml, W21ParserLoader.W21Object.Log);
+```
+
+Read and validate a file using automatic object detection:
+
+```java
+parser.readFromFile("path/to/Log.xml");
+```
+
+Read and validate an in-memory string using automatic object detection:
+
+```java
+parser.readFromStream(logXml);
+```
+
+These methods correspond to the C read functions documented in [Reading WITSML 2.1 Objects](c-api.md#reading-witsml-21-objects) and [Auto-Detect Mode](c-api.md#auto-detect-mode). For Java examples, see [`LogTest.java`](https://github.com/devfabiosilva/Vortex21/blob/master/wrappers/java/src/test/java/org/w21parser/strictObject/LogTest.java) and [`W21ParserLoader.java`](https://github.com/devfabiosilva/Vortex21/blob/master/wrappers/java/src/main/java/org/w21parser/W21ParserLoader.java).
