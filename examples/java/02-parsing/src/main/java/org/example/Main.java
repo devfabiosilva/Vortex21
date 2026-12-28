@@ -23,9 +23,8 @@ public class Main {
                         .withResourceStats()        // Load resources statistics for Grafana, Prometheus ...
                     .build();
 
-            String logFfile = Paths.get("examples/c/shared/Log.xml").toAbsolutePath().toString();
-            parser.readFromFile(logFfile, Log);
-            //parser.readFromFile("../../c/shared/Log.xml", Log);
+            String logFile = Paths.get("examples/c/shared/Log.xml").toAbsolutePath().toString();
+            parser.readFromFile(logFile, Log);
 
             System.out.printf("\n\nObject detected in file: " + parser.getInputObjectName() + "\n\n");
 
@@ -35,7 +34,7 @@ public class Main {
 
 
             // AUTODETECT MODE
-            parser.readFromFile(logFfile);
+            parser.readFromFile(logFile);
 
             System.out.printf("\n\nObject detected (AUTO) in file: " + parser.getInputObjectName() + "\n\n");
 
