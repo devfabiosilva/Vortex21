@@ -56,7 +56,7 @@ C_OTHER_EXAMPLES=$(C_SIMPLE_EXAMPLE_PATH)/01_basic_initialization.c $(C_SIMPLE_E
 C_OTHER_EXAMPLES_EXEC=$(C_OTHER_EXAMPLES:.c=)
 
 JAVA_EXAMPLE_PATH=$(CURDIR)/examples/java
-JAVA_OTHER_EXAMPLES=$(JAVA_EXAMPLE_PATH)/01-initialization
+JAVA_OTHER_EXAMPLES=$(JAVA_EXAMPLE_PATH)/01-initialization $(JAVA_EXAMPLE_PATH)/02-parsing
 
 # all: jni go cs
 all: mvn_install
@@ -136,7 +136,7 @@ run_other_examples: c_other_examples
 run_other_java_examples: mvn_install
 	@for ex in $(JAVA_OTHER_EXAMPLES); do \
 		echo "=== Executing $$ex ==="; \
-		mvn -f "$$ex/pom.xml" compile exec:java -Dexec.mainClass="org.example.Main"; \
+		mvn -f "$$ex/pom.xml" compile exec:java -Dexec.mainClass="org.example.Main" -Dexec.workingdir="$$ex"; \
 	done
 
 .PHONY:
