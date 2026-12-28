@@ -320,6 +320,8 @@ BsonDocument bsonDocument = (BsonDocument) parser.parse(W21ParserLoader.W21Outpu
 byte[] bsonBytes = (byte[]) parser.parse(W21ParserLoader.W21OutputType.BSON_BYTE_ARRAY);
 ```
 
+> **Performance note:** For performance-sensitive applications, prefer BSON output over a JSON string. BSON avoids creating and decoding a textual JSON representation and is well suited to structured processing or binary data exchange. Choose `BSON` for a Java `BsonDocument`, or `BSON_BYTE_ARRAY` when you need serialized bytes.
+
 ### Complete example
 
 ```java
