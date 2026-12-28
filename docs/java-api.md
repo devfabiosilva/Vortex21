@@ -279,3 +279,72 @@ public class Main {
 ```
 
 These methods correspond to the C read functions documented in [Reading WITSML 2.1 Objects](c-api.md#reading-witsml-21-objects) and [Auto-Detect Mode](c-api.md#auto-detect-mode). For Java examples, see [`LogTest.java`](https://github.com/devfabiosilva/Vortex21/blob/master/wrappers/java/src/test/java/org/w21parser/strictObject/LogTest.java) and [`W21ParserLoader.java`](https://github.com/devfabiosilva/Vortex21/blob/master/wrappers/java/src/main/java/org/w21parser/W21ParserLoader.java).
+
+## Parsing WITSML 2.1 Objects to BSON and JSON
+
+After successfully reading and validating a document with `readFromFile()` or `readFromStream()`, use `parseJson()` to get JSON output or `parse()` to get BSON output. Each method takes an output-format enum and returns an `Object`; cast the result to the Java type selected by that enum value.
+
+### JSON output
+
+```java
+Object parseJson(W21OutputJsonType type) throws Exception;
+```
+
+| `W21OutputJsonType` value | Java result | Description |
+|---|---|---|
+| `JSON_STRING` | `String` | JSON text decoded from UTF-8. |
+| `BYTE_ARRAY` | `byte[]` | JSON data as UTF-8 encoded bytes, suitable for byte-oriented I/O or transport. |
+
+Example:
+
+```java
+String json = (String) parser.parseJson(W21ParserLoader.W21OutputJsonType.JSON_STRING);
+byte[] jsonUtf8 = (byte[]) parser.parseJson(W21ParserLoader.W21OutputJsonType.BYTE_ARRAY);
+```
+
+### BSON output
+
+```java
+Object parse(W21OutputType type) throws Exception;
+```
+
+| `W21OutputType` value | Java result | Description |
+|---|---|---|
+| `BSON` | `org.bson.BsonDocument` | Decoded BSON document represented as a Java BSON document. |
+| `BSON_BYTE_ARRAY` | `byte[]` | Serialized BSON bytes, suitable for writing to a `.bson` file or sending as binary data. |
+
+Example:
+
+```java
+BsonDocument bsonDocument = (BsonDocument) parser.parse(W21ParserLoader.W21OutputType.BSON);
+byte[] bsonBytes = (byte[]) parser.parse(W21ParserLoader.W21OutputType.BSON_BYTE_ARRAY);
+```
+
+### Complete example
+
+```java
+import org.bson.BsonDocument;
+import org.w21parser.W21ParserLoader;
+
+W21ParserLoader parser = W21ParserLoader.begin()
+    .withInputWitsmlStrict()
+    .withInputRulesValidator()
+    .withIgnoreInputWitsmlNS()
+    .withResourceStats()
+    .build();
+
+try {
+    // The no-type overload reads and validates using automatic object detection.
+    parser.readFromFile("path/to/Log.xml");
+
+    String jsonText = (String) parser.parseJson(W21ParserLoader.W21OutputJsonType.JSON_STRING);
+    byte[] jsonUtf8 = (byte[]) parser.parseJson(W21ParserLoader.W21OutputJsonType.BYTE_ARRAY);
+
+    BsonDocument bsonDocument = (BsonDocument) parser.parse(W21ParserLoader.W21OutputType.BSON);
+    byte[] serializedBson = (byte[]) parser.parse(W21ParserLoader.W21OutputType.BSON_BYTE_ARRAY);
+} finally {
+    parser.close();
+}
+```
+
+Both parsing methods can throw `W21Exception` if native parsing fails; they may also throw other exceptions for encoding, memory access, or BSON decoding failures. Call the read method successfully before requesting output. See the complete runnable example in [`examples/java/03-parsing/src/main/java/org/example/Main.java`](https://github.com/devfabiosilva/Vortex21/blob/master/examples/java/03-parsing/src/main/java/org/example/Main.java).
