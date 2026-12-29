@@ -479,3 +479,62 @@ A shortened excerpt of the report looks like this (exact values vary by document
 ```
 
 See [`examples/java/04-statistics/src/main/java/org/example/Main.java`](https://github.com/devfabiosilva/Vortex21/blob/master/examples/java/04-statistics/src/main/java/org/example/Main.java) and [`W21TelemetrySummary21.java`](https://github.com/devfabiosilva/Vortex21/blob/master/wrappers/java/src/main/java/org/w21parser/telemetry/W21TelemetrySummary21.java) for the complete example and report implementation. For details about the C telemetry fields and measurement phases, see [C API telemetry and document statistics](c-api.md#telemetry-and-document-statistics).
+
+## Library Version and Build Date
+
+The Java wrapper exposes both the human-readable and encoded values for the Vortex21 library version and build date.
+
+| Java API | Return type | Description |
+|---|---|---|
+| `W21ParserLoader.jniGetVersion()` | `long` | Returns the encoded library version value. |
+| `parser.getVersionStr()` | `String` | Returns the human-readable library version, such as `0.1.0-beta`. |
+| `W21ParserLoader.jniGetBuildDate()` | `long` | Returns the encoded build date value. |
+| `parser.getBuildDateStr()` | `String` | Returns the human-readable build date, including its GMT offset. |
+
+The `jniGetVersion()` and `jniGetBuildDate()` methods are static native methods. They can be called through `W21ParserLoader` without a parser instance:
+
+```java
+long versionNumber = W21ParserLoader.jniGetVersion();
+long buildDateNumber = W21ParserLoader.jniGetBuildDate();
+```
+
+The string methods require an initialized parser instance:
+
+```java
+String version = parser.getVersionStr();
+String buildDate = parser.getBuildDateStr();
+```
+
+The native C API stores these values as `uint64_t`. The Java JNI methods return `long`, so an encoded value with the high bit set can appear as a negative Java value. The numeric `long` value is intended for exact transport or logging of the encoded representation; use the string methods when presenting the value to users.
+
+### Example
+
+```java
+W21ParserLoader parser = W21ParserLoader.begin()
+    .withInputWitsmlStrict()
+    .withInputRulesValidator()
+    .withIgnoreInputWitsmlNS()
+    .withResourceStats()
+    .build();
+
+try {
+    System.out.println("Version " + parser.getVersionStr()
+        + " version number " + W21ParserLoader.jniGetVersion());
+
+    System.out.println("Build date " + parser.getBuildDateStr()
+        + " build date number " + W21ParserLoader.jniGetBuildDate());
+} finally {
+    parser.close();
+}
+```
+
+Example output:
+
+```text
+05- Version and Build date
+Version 0.1.0-beta version number -9223372036854710272
+Build date 202607151739-GMT: -3 build date number -216172579506632069
+Parser closed successfully with exit code 0
+```
+
+See [`examples/java/05-version/src/main/java/org/example/Main.java`](https://github.com/devfabiosilva/Vortex21/blob/master/examples/java/05-version/src/main/java/org/example/Main.java) for the complete example.
