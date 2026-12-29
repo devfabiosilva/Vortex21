@@ -50,28 +50,37 @@ static int py_w21_init(PyTypeObject *self, PyObject *args, PyObject *kwds)
     &input_rule, &output_rule, &regex_validator
   )) return -1;
 
-  Py_W21_DEBUG(stdout, "Initializing config %p\n", PyGET_CWS_SOAP)
+  Py_W21_DEBUG(stdout, "\nInitializing config %p\n", PyGET_CWS_SOAP)
 
   int err = w21_config_new(&PyGET_CWS_SOAP, (uint64_t)input_rule, (uint64_t)output_rule);
 
   if (err) {
-    PyErr_Format(PyExc_RuntimeError, "Could not initialize WITSML2.1 config (w21_config_new: %d)", err);
+    PyErr_Format(PyExc_RuntimeError, "\nCould not initialize WITSML2.1 config (w21_config_new: %d)", err);
     return -1;
   }
 
-  if ((regex_validator != 0) && ((err = w21_enable_input_rules_validator(PyGET_CWS_SOAP)) != 0)) {
-    w21_config_free(&PyGET_CWS_SOAP);
-    PyErr_Format(PyExc_RuntimeError, "Could not initialize WITSML2.1 validator (w21_enable_input_rules_validator: %d)", err);
-    return -1;
+  if (regex_validator != 0) {
+    Py_W21_DEBUG(stdout, "\nInitializing input rules validator ...")
+    if ((err = w21_enable_input_rules_validator(PyGET_CWS_SOAP)) != 0) {
+      w21_config_free(&PyGET_CWS_SOAP);
+      PyErr_Format(PyExc_RuntimeError, "Could not initialize WITSML2.1 validator (w21_enable_input_rules_validator: %d)", err);
+      return -1;
+    }
+    Py_W21_DEBUG(stdout, Py_W21_SUCCESS)
   }
 
+  Py_W21_DEBUG(stdout, "\nInitializing LOCKER ...")
   if ((err = pthread_mutex_init(&PyW21_LOCK, NULL))) {
     w21_config_free(&PyGET_CWS_SOAP);
     PyErr_Format(PyExc_RuntimeError, "pthread_mutex_init: %d", err);
     return -1;
   }
 
+  Py_W21_DEBUG(stdout, Py_W21_SUCCESS)
+
   Py_LOCK_INIT = true;
+
+  Py_W21_DEBUG(stdout, "\nCreated Vortex21 instance at %p\n", PyGET_CWS_SOAP)
 
   return 0;
 }
@@ -124,7 +133,7 @@ PyMODINIT_FUNC PyInit_pyvortex21(void)
 {
    PyObject *m;
 
-   Py_W21_DEBUG(stdout, "Check is panel is ready\n")
+   Py_W21_DEBUG(stdout, "Check is pyvortex21 is ready\n")
    if (PyType_Ready(&pyvortex21_type) < 0)
       Py_W21_ERROR("Can't initialize Python module. Type is not ready\n", NULL)
 

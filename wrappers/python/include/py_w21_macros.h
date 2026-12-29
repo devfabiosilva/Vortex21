@@ -22,6 +22,7 @@
 #define Py_MSG_LEN (Py_MSG_SIZE - 1)
 #define Py_MSG ((Py_W21_CONFIG *)self)->msg
 #define Py_LOCK_INIT ((Py_W21_CONFIG *)self)->lock_init
+#define Py_W21_SUCCESS " SUCCESS"
 
 #endif
 

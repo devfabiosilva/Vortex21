@@ -1,0 +1,6 @@
+leak:/usr/bin/bash
+leak:libpython
+leak:PyObject_Malloc
+leak:PyMem_
+leak:_Py
+

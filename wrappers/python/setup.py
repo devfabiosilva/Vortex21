@@ -36,11 +36,11 @@ if not core_objects:
 
 all_objects = [*core_objects, *static_libs]
 
-extra_compile_args = ["-O3", "-march=native", "-Wall", "-Wextra"]
+extra_compile_args = ["-O3", "-march=native", "-DWITH_STATISTICS", "-Wall", "-Wextra"]
 extra_link_args = []
 
 if use_asan:
-    extra_compile_args = ["-O1", "-g", "-fno-omit-frame-pointer", "-fsanitize=address,leak", "-Wall", "-Wextra"]
+    extra_compile_args = ["-O1", "-g", "-fno-omit-frame-pointer", "-fsanitize=address,leak", "-DPY_DEBUG_W21", "-Wall", "-Wextra"]
     extra_link_args = ["-fsanitize=address,leak"]
 
 pyvortex21_ext = Extension(
