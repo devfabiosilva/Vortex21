@@ -147,9 +147,9 @@ jobs:
           ls -la wrappers/java/src/main || true
           ls -la wrappers/java/src/main/resources || true
 
-          echo "Running: make -j$JOBS c_examples run_other_examples java_examples run_other_java_examples"
+          echo "Running: make -j$JOBS c_examples run_other_examples java_examples run_other_java_examples py-install"
           # stdbuf for line-buffering; tee streams to UI and saves build.log
-          stdbuf -oL -eL make -j"$JOBS" c_examples run_other_examples java_examples run_other_java_examples 2>&1 | tee build.log
+          stdbuf -oL -eL make -j"$JOBS" c_examples run_other_examples java_examples run_other_java_examples py-install 2>&1 | tee build.log
 
       - name: Upload build log
         if: always()
