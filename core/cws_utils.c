@@ -65,6 +65,8 @@ void readTextFree(const char **text)
   }
 }
 
+/*
+TODO REMOVE
 #ifndef VERGEN
 
 void cws_version(struct cws_version_t *version)
@@ -102,4 +104,4 @@ inline void w21_free(void **mem)
   }
 }
 #endif
-
+*/

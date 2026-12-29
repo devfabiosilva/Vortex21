@@ -1,55 +1,143 @@
 #define PY_SSIZE_T_CLEAN
 #include <Python.h>
-#include <modules_macros.h>
 #include <Vortex21.h>
+#include <pthread.h>
+#include <py_w21_macros.h>
 #include <py_w21_errors.h>
 
 typedef struct {
   PyObject_HEAD
   struct soap *soap;
-  //int err;
+  pthread_mutex_t lock;
+  bool lock_init;
+  char msg[Py_MSG_SIZE];
 } Py_W21_CONFIG;
 
-static PyObject *c_obj_new(PyTypeObject *type, PyObject *args, PyObject *kwds)
+static PyObject *py_w21_new(PyTypeObject *type, PyObject *args, PyObject *kwds)
 {
   PyObject *self;
 
   if (!(self=type->tp_alloc(type, 0)))
     Py_W21_ERROR("Could not alloc Py_WITSML2.1 object", NULL)
 
-  //PyW21_ERR = 0;
+  Py_LOCK_INIT = false;
   PyGET_CWS_SOAP = NULL;
+  memset(Py_MSG, 0, sizeof(Py_MSG));
 
   Py_W21_DEBUG(stdout, "New object self created at %p\n", self)
 
   return (PyObject *)self;
 }
 
-static int c_obj_init(PyTypeObject *self, PyObject *args, PyObject *kwds)
+static int py_w21_init(PyTypeObject *self, PyObject *args, PyObject *kwds)
 {
-  char *kwlist[] = {"input rule", "output rule", "regex validator enable", NULL};
 
-  uint64_t input_rule = 0, output_rule = 0;
-  bool regex_validator = true;
+  if (PyGET_CWS_SOAP != NULL || Py_LOCK_INIT) {
+    PyErr_SetString(PyExc_RuntimeError, "Vortex21 config already initialized");
+    return -1;
+  }
 
+  static char *kwlist[] = {"input_rule", "output_rule", "regex_validator_enable", NULL};
+
+  unsigned long long input_rule = 0, output_rule = 0;
+  int regex_validator = 1; // 'p' require pointer with object size 4 (int)
+
+  // "|" -> all optional
+  // "K" -> unsigned long long (64-bit unsigned)
+  // "p" -> predicate / booleano
   if (!PyArg_ParseTupleAndKeywords(
-    args, kwds, "|ip", kwlist,
+    args, kwds, "|KKp:__init__", kwlist,
     &input_rule, &output_rule, &regex_validator
-  )) Py_W21_ERROR("Error on parse WITSML2.1 BSON parser", PY_E_UNABLE_TO_PARSE_PARAMETERS)
+  )) return -1;
 
   Py_W21_DEBUG(stdout, "Initializing config %p\n", PyGET_CWS_SOAP)
 
-  int err =  w21_config_new(&PyGET_CWS_SOAP, input_rule, output_rule)
+  int err = w21_config_new(&PyGET_CWS_SOAP, (uint64_t)input_rule, (uint64_t)output_rule);
 
-  if (err)
-    Py_W21_ERROR("Could not initialize WITSML2.1 config (w21_config_new)", PY_E_UNABLE_TO_INITIALIZE_CWS_21_INSTANCE)
+  if (err) {
+    PyErr_Format(PyExc_RuntimeError, "Could not initialize WITSML2.1 config (w21_config_new: %d)", err);
+    return -1;
+  }
+
+  if ((regex_validator != 0) && ((err = w21_enable_input_rules_validator(PyGET_CWS_SOAP)) != 0)) {
+    w21_config_free(&PyGET_CWS_SOAP);
+    PyErr_Format(PyExc_RuntimeError, "Could not initialize WITSML2.1 validator (w21_enable_input_rules_validator: %d)", err);
+    return -1;
+  }
+
+  if ((err = pthread_mutex_init(&PyW21_LOCK, NULL))) {
+    w21_config_free(&PyGET_CWS_SOAP);
+    PyErr_Format(PyExc_RuntimeError, "pthread_mutex_init: %d", err);
+    return -1;
+  }
+
+  Py_LOCK_INIT = true;
 
   return 0;
 }
 
-static void c_obj_dealloc(PyTypeObject *self)
+static void py_w21_dealloc(PyTypeObject *self)
 {
+  if (Py_LOCK_INIT) {
+    Py_W21_DEBUG(stdout, "Destroying lock %p\n", &PyW21_LOCK)
+    pthread_mutex_destroy(&PyW21_LOCK);
+    Py_LOCK_INIT = false;
+  }
+
   Py_W21_DEBUG(stdout, "Destroying config %p\n", PyGET_CWS_SOAP)
   w21_config_free(&PyGET_CWS_SOAP);
   Py_W21_DEBUG(stdout, "Destroyed config %p\n", PyGET_CWS_SOAP)
+  Py_TYPE(self)->tp_free((PyObject *)self);
 }
+
+static PyObject *c_test(PyTypeObject *self, PyObject *args, PyObject *kwds)
+{
+   return Py_BuildValue("s", "Hello World test");
+}
+
+static PyMethodDef pyvortex21_methods[] = {
+    {"test", (PyCFunction)c_test, METH_NOARGS, "test function"},
+    {NULL}
+};
+
+static PyTypeObject pyvortex21_type = {
+    PyVarObject_HEAD_INIT(NULL, 0)
+    .tp_name="pyvortex21.Vortex21",
+    .tp_doc="This modules implements Vortex21 WITSML 2.1 parser in Python 3",
+    .tp_basicsize=sizeof(Py_W21_CONFIG),
+    .tp_itemsize=0,
+    .tp_flags=Py_TPFLAGS_DEFAULT|Py_TPFLAGS_BASETYPE,
+    .tp_new=py_w21_new,
+    .tp_init=(initproc)py_w21_init,
+    .tp_dealloc=(destructor)py_w21_dealloc,
+    .tp_methods=pyvortex21_methods
+};
+
+static PyModuleDef pyvortex21_module = {
+    PyModuleDef_HEAD_INIT,
+    .m_name="pyvortex21",
+    .m_doc="High performance WITSML 2.1 parser",
+    .m_size=-1,
+};
+
+PyMODINIT_FUNC PyInit_pyvortex21(void)
+{
+   PyObject *m;
+
+   Py_W21_DEBUG(stdout, "Check is panel is ready\n")
+   if (PyType_Ready(&pyvortex21_type) < 0)
+      Py_W21_ERROR("Can't initialize Python module. Type is not ready\n", NULL)
+
+   Py_W21_DEBUG(stdout, "Creating module ...\n")
+   if (!(m = PyModule_Create(&pyvortex21_module)))
+      Py_W21_ERROR("Cannot create module \"pyvortex21_module\"\n", NULL)
+
+   Py_W21_DEBUG(stdout, "Module %p created.\n Adding init object", m);
+   if (PyModule_AddObjectRef(m, "config", (PyObject *) &pyvortex21_type) < 0) {
+      Py_DECREF(m);
+      Py_W21_ERROR("Error \"config\" from \"pyvortex21_type\"\n", NULL)
+   }
+
+   return m;
+}
+
