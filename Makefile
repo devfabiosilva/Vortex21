@@ -56,7 +56,7 @@ C_OTHER_EXAMPLES=$(C_SIMPLE_EXAMPLE_PATH)/01_basic_initialization.c $(C_SIMPLE_E
 C_OTHER_EXAMPLES_EXEC=$(C_OTHER_EXAMPLES:.c=)
 
 JAVA_EXAMPLE_PATH=$(CURDIR)/examples/java
-JAVA_OTHER_EXAMPLES=$(JAVA_EXAMPLE_PATH)/01-initialization $(JAVA_EXAMPLE_PATH)/02-parsing $(JAVA_EXAMPLE_PATH)/03-parsing
+JAVA_OTHER_EXAMPLES=$(JAVA_EXAMPLE_PATH)/01-initialization $(JAVA_EXAMPLE_PATH)/02-parsing $(JAVA_EXAMPLE_PATH)/03-parsing $(JAVA_EXAMPLE_PATH)/04-statistics
 
 # all: jni go cs
 all: mvn_install
