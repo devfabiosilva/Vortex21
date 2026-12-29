@@ -401,3 +401,81 @@ public class Main {
 ```
 
 Both parsing methods can throw `W21Exception` if native parsing fails; they may also throw other exceptions for encoding, memory access, or BSON decoding failures. Call the read method successfully before requesting output. See the complete runnable example in [`examples/java/03-parsing/src/main/java/org/example/Main.java`](https://github.com/devfabiosilva/Vortex21/blob/master/examples/java/03-parsing/src/main/java/org/example/Main.java).
+
+## CPU, Memory, and Document Statistics
+
+The Java wrapper can report hardware-resource measurements and counts of values in the parsed WITSML document. Enable resource collection when creating the parser by calling `withResourceStats()` before `build()`:
+
+```java
+W21ParserLoader parser = W21ParserLoader.begin()
+    .withInputWitsmlStrict()
+    .withInputRulesValidator()
+    .withIgnoreInputWitsmlNS()
+    .withResourceStats()
+    .build();
+```
+
+After reading and parsing a document, call `loadStatistics()` to obtain a `W21TelemetrySummary21`. Calling `toString()` on the summary returns the formatted report shown in the example output below.
+
+```java
+W21TelemetrySummary21 statistics = parser.loadStatistics();
+System.out.printf("%s%n%n", statistics);
+```
+
+The summary reports:
+
+- **Input phase:** XML stream/file size; CPU cycles, cycles per byte (CPB), throughput, elapsed time, and memory used while reading, validating, and deserializing WITSML XML into C structures.
+- **BSON phase:** CPU cycles, CPB, throughput, elapsed time, and memory used to create and serialize BSON output, when BSON parsing has been performed and its statistics are available.
+- **JSON phase:** CPU cycles, CPB, throughput, elapsed time, and memory used to create JSON output, when JSON parsing has been performed and its statistics are available.
+- **Document inventory:** counts of costs, strings, shorts, integers, 64-bit integers, enums, arrays, booleans, doubles, date/time values, measures, event types, and total values in the parsed object.
+- **Summary totals:** combined cycles, throughput, elapsed time, and memory across the input phase and available output phases.
+
+BSON and JSON are separate output phases. The report includes statistics for the output formats that have been parsed; parse the formats you want measured before calling `loadStatistics()`. The formatted decimal separator follows the runtime locale. Use `W21TelemetrySummary21` getters or `getTelemetrySummary()` when you need programmatic access instead of the human-readable `toString()` report.
+
+If `withResourceStats()` was not enabled, `loadStatistics()` throws `W21Exception` because the resource statistics were not initialized. The class also reports a phase only when that phase's measurements are available.
+
+### Example and sample output
+
+The example reads a WITSML document, obtains JSON and BSON output, then prints the summary:
+
+```java
+parser.readFromFile(logFile);
+
+String json = (String) parser.parseJson(W21ParserLoader.W21OutputJsonType.JSON_STRING);
+BsonDocument bson = (BsonDocument) parser.parse(W21ParserLoader.W21OutputType.BSON);
+
+System.out.printf("%s%n%n", parser.loadStatistics());
+```
+
+A shortened excerpt of the report looks like this (exact values vary by document, machine, and runtime):
+
+```text
+=== WITSML 2.1 STATISTICS SUMMARY FOR Log ===
+└──[INPUT] - WITSML 2.1 XML Stream or File
+   ├─Stream or File Size : 0.154 MB (161610 bytes)
+   ├─[PHASE 1] - WITSML 2.1 to C pointer structs
+   │  ├─CPB.............: 37.82
+   │  ├─CPU Cycles......: 6112262
+   │  ├─Throughput......: 60.37 MB/s
+   │  ├─Total time......: 2.553 ms (2553091 ns)
+   │  └─Used memory.....: 0.244 MB (255872 bytes)
+   ├─[PHASE 2] - C pointer structs to BSON Object | JSON String
+   │  ├─[BSON OBJECT]
+   │  │  ├─CPB.............: 1.41
+   │  │  └─Total time......: 0.126 ms (125549 ns)
+   │  ├─[JSON String]
+   │  │  ├─CPB.............: 13.77
+   │  │  └─Total time......: 0.935 ms (935467 ns)
+   │  └─[BSON/JSON DOCUMENT STATISTICS]
+   │     ├─Measures........: 98
+   │     ├─Date times......: 107
+   │     ├─Arrays..........: 113
+   │     ├─Strings.........: 850
+   │     └─TOTAL OBJECTS....: 1402 into Log object
+   └─[SUMMARY TOTAL (Phase 1 + Phase 2)]
+      ├─CPU Cycles......: 8565336
+      ├─Total time......: 3.614 ms (3614107 ns)
+      └─Used memory.....: 0.46 MB (486496 bytes)
+```
+
+See [`examples/java/04-statistics/src/main/java/org/example/Main.java`](https://github.com/devfabiosilva/Vortex21/blob/master/examples/java/04-statistics/src/main/java/org/example/Main.java) and [`W21TelemetrySummary21.java`](https://github.com/devfabiosilva/Vortex21/blob/master/wrappers/java/src/main/java/org/w21parser/telemetry/W21TelemetrySummary21.java) for the complete example and report implementation. For details about the C telemetry fields and measurement phases, see [C API telemetry and document statistics](c-api.md#telemetry-and-document-statistics).
