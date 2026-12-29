@@ -58,6 +58,9 @@ C_OTHER_EXAMPLES_EXEC=$(C_OTHER_EXAMPLES:.c=)
 JAVA_EXAMPLE_PATH=$(CURDIR)/examples/java
 JAVA_OTHER_EXAMPLES=$(JAVA_EXAMPLE_PATH)/01-initialization $(JAVA_EXAMPLE_PATH)/02-parsing $(JAVA_EXAMPLE_PATH)/03-parsing $(JAVA_EXAMPLE_PATH)/04-statistics $(JAVA_EXAMPLE_PATH)/05-version
 
+PYTHON ?= python3
+PY_WRAPPER_DIR := wrappers/python
+
 # all: jni go cs
 all: mvn_install
 
@@ -138,6 +141,15 @@ run_other_java_examples: mvn_install
 		echo "=== Executing $$ex ==="; \
 		mvn -f "$$ex/pom.xml" compile exec:java -Dexec.mainClass="org.example.Main" -Dexec.workingdir="$$ex"; \
 	done
+
+py-install: witsml21C_o3_native_shared
+	$(PYTHON) -m pip install --no-build-isolation --no-deps --force-reinstall ./$(PY_WRAPPER_DIR)
+
+py-install-asan: witsml21C_o3_native_shared
+	USE_ASAN=1 $(PYTHON) -m pip install --no-build-isolation --no-deps --force-reinstall ./$(PY_WRAPPER_DIR)
+
+py-wheel: witsml21C_o3_native_shared
+	$(PYTHON) -m pip wheel --no-build-isolation --no-deps -w $(PY_WRAPPER_DIR)/dist ./$(PY_WRAPPER_DIR)
 
 .PHONY:
 install_bson:
@@ -278,4 +290,9 @@ endif
 			echo "=== Skipping $$ex (no target directory) ==="; \
 		fi; \
 	done
+
+	#PYTHON INSTALL REMOVE
+	rm -rfv $(PY_WRAPPER_DIR)/build $(PY_WRAPPER_DIR)/*.egg-info $(PY_WRAPPER_DIR)/dist
+	rm -fv $(PY_WRAPPER_DIR)/*.o
+	rm -rfv $(PY_WRAPPER_DIR)/core
 

@@ -16,6 +16,11 @@ examples/java/01-initialization/target
 
 *.jar
 
+# Python
+wrappers/python/core
+wrappers/python/pyvortex21.egg-info
+wrappers/python/dist
+
 # C third-party libraries
 third-party/mongo-c-driver/
 core/include/bson
