@@ -129,6 +129,51 @@ static PyModuleDef pyvortex21_module = {
     .m_size=-1,
 };
 
+// BEGIN CONSTANT MANIPULATION
+_Static_assert(sizeof(unsigned long long) >= sizeof(uint64_t), "Vortex21 option bits requires long variable >= 8 bytes");
+
+typedef struct _pyvortex21_u64_const_t {
+  const char *name;
+  uint64_t value;
+} PYVORTEX21_U64_CONST;
+
+#define PY_VORTEX21_ADD_U64_CONST(val) {#val, (uint64_t)val}
+
+static PYVORTEX21_U64_CONST _PYVORTEX21_U64_LIST[] = {
+  PY_VORTEX21_ADD_U64_CONST(SOAP_XML_STRICT),
+  PY_VORTEX21_ADD_U64_CONST(SOAP_XML_IGNORENS),
+  {NULL, 0}
+};
+
+#undef PY_VORTEX21_ADD_U64_CONST
+
+_Static_assert((sizeof(_PYVORTEX21_U64_LIST) / sizeof(_PYVORTEX21_U64_LIST[0])) > 1, "_PYVORTEX21_U64_LIST Should not be empty");
+
+static int _add_flag_u64(PyObject *m, const char *name, uint64_t value)
+{
+  PyObject *val = PyLong_FromUnsignedLongLong(value);
+
+  if (val) {
+    int res = PyModule_AddObjectRef(m, name, val);
+    Py_DECREF(val);
+    return res;
+  }
+
+  return -10;
+}
+
+static int add_flag_u64(PyObject *m)
+{
+  PYVORTEX21_U64_CONST *pyvortex21_u64_const_list = &_PYVORTEX21_U64_LIST[0];
+  int err;
+
+  while (((err = _add_flag_u64(m, pyvortex21_u64_const_list->name, pyvortex21_u64_const_list->value)) == 0) && ((++pyvortex21_u64_const_list)->name != NULL));
+
+  return err;
+}
+
+// END CONSTANT MANIPULATION
+
 PyMODINIT_FUNC PyInit_pyvortex21(void)
 {
    PyObject *m;
@@ -145,6 +190,14 @@ PyMODINIT_FUNC PyInit_pyvortex21(void)
    if (PyModule_AddObjectRef(m, "config", (PyObject *) &pyvortex21_type) < 0) {
       Py_DECREF(m);
       Py_W21_ERROR("Error \"config\" from \"pyvortex21_type\"\n", NULL)
+   }
+
+   Py_W21_DEBUG(stdout, "Adding U64 constants")
+   int err = add_flag_u64(m);
+   if (err) {
+      Py_DECREF(m);
+      Py_W21_DEBUG(stderr, "add_flag_u64: Adding U64 constants error %d", err)
+      Py_W21_ERROR("Error \"add_flag_u64\"", NULL)
    }
 
    return m;
