@@ -8,10 +8,20 @@
 typedef struct {
   PyObject_HEAD
   struct soap *soap;
+  PyObject *W21Exception;
   pthread_mutex_t lock;
   bool lock_init;
   char msg[Py_MSG_SIZE];
 } Py_W21_CONFIG;
+
+static PyObject *PyExc_W21Exception = NULL;
+
+static void raise_w21_exception(
+  const char *,
+  int,
+  const char *,
+  const char *
+);
 
 static PyObject *py_w21_new(PyTypeObject *type, PyObject *args, PyObject *kwds)
 {
@@ -99,9 +109,11 @@ static void py_w21_dealloc(PyTypeObject *self)
   Py_TYPE(self)->tp_free((PyObject *)self);
 }
 
-static PyObject *c_test(PyTypeObject *self, PyObject *args, PyObject *kwds)
+static PyObject *c_test(PyObject *self, PyObject *Py_UNUSED(ignored))
 {
-   return Py_BuildValue("s", "Hello World test");
+   //return Py_BuildValue("s", "Hello World test");
+   raise_w21_exception("Test", 1234, "Test A", "Test B");
+   return NULL;
 }
 
 static PyMethodDef pyvortex21_methods[] = {
@@ -122,11 +134,112 @@ static PyTypeObject pyvortex21_type = {
     .tp_methods=pyvortex21_methods
 };
 
+// BEGIN PY_W21Exception
+
+static void pyvortex21_free(void *module)
+{
+  (void)module;
+
+  Py_W21_DEBUG(stdout, "Py_DECREF(PyExc_W21Exception) at %p  ...", PyExc_W21Exception);
+  Py_CLEAR(PyExc_W21Exception); // Releases PyExc_W21Exception and set PyExc_W21Exception to NULL
+  Py_W21_DEBUG(stdout, "Py_DECREF(PyExc_W21Exception) after release %p  ...", PyExc_W21Exception);
+  Py_W21_DEBUG(stdout, Py_W21_SUCCESS)
+}
+
+static void raise_w21_exception(
+  const char *message,
+  int error_code,
+  const char *faultstring,
+  const char *xml_faultdetail
+)
+{
+  // 1. Instances W21Exception(message)
+  Py_W21_DEBUG(stdout, "Creating W21Exception instance");
+  PyObject *exc_instance = PyObject_CallFunction(
+    PyExc_W21Exception, "s", message ? message : ""
+  );
+
+  if (exc_instance == NULL) {
+    Py_W21_DEBUG(stderr, "Creating W21Exception FAILED. Exit ...");
+    return;
+  }
+
+  // 2. Create attributes
+  Py_W21_DEBUG(stdout, "Creating py_err attribute in W21Exception ...");
+  PyObject *py_err = PyLong_FromLong((long)error_code);
+  if (py_err == NULL) {
+    Py_DECREF(exc_instance);
+    Py_W21_DEBUG(stderr, "Creating py_err attribute in W21Exception FAILED. Exit ...");
+    return;
+  }
+
+  Py_W21_DEBUG(stdout, Py_W21_SUCCESS)
+
+  Py_W21_DEBUG(stdout, "Creating py_fault attribute in W21Exception ...");
+  PyObject *py_fault = PyUnicode_FromString(faultstring ? faultstring : "");
+  if (py_fault == NULL) {
+    Py_DECREF(py_err);
+    Py_DECREF(exc_instance);
+    Py_W21_DEBUG(stderr, "Creating py_fault attribute in W21Exception FAILED. Exit ...");
+    return;
+  }
+
+  Py_W21_DEBUG(stdout, Py_W21_SUCCESS)
+
+  Py_W21_DEBUG(stdout, "Creating py_xml attribute in W21Exception ...");
+  PyObject *py_xml = PyUnicode_FromString(xml_faultdetail ? xml_faultdetail : "");
+  if (py_xml == NULL) {
+    Py_DECREF(py_fault);
+    Py_DECREF(py_err);
+    Py_DECREF(exc_instance);
+    Py_W21_DEBUG(stderr, "Creating py_xml attribute in W21Exception FAILED. Exit ...");
+    return;
+  }
+
+  // 3. Binds atrributes
+  Py_W21_DEBUG(stdout, "Setting py_err attribute in W21Exception ...");
+  if (PyObject_SetAttrString(exc_instance, "error", py_err) < 0) {
+    Py_W21_DEBUG(stderr, "Setting py_err attribute in W21Exception FAILED. Exit ...");
+    goto raise_w21_exception_error;
+  }
+
+  Py_W21_DEBUG(stdout, Py_W21_SUCCESS)
+
+  Py_W21_DEBUG(stdout, "Setting py_fault attribute in W21Exception ...");
+  if (PyObject_SetAttrString(exc_instance, "faultstring", py_fault) < 0) {
+    Py_W21_DEBUG(stderr, "Setting py_fault attribute in W21Exception FAILED. Exit ...");
+    goto raise_w21_exception_error;
+  }
+
+  Py_W21_DEBUG(stdout, Py_W21_SUCCESS)
+
+  Py_W21_DEBUG(stdout, "Setting py_xml attribute in W21Exception ...");
+  if (PyObject_SetAttrString(exc_instance, "XMLfaultdetail", py_xml) < 0) {
+    Py_W21_DEBUG(stderr, "Setting py_xml attribute in W21Exception FAILED. Exit ...");
+    goto raise_w21_exception_error;
+  }
+
+  // 4. Shots an exception
+  Py_W21_DEBUG(stdout, "Call PyExc_W21Exception at exc_instance %p ...", exc_instance);
+  PyErr_SetObject(PyExc_W21Exception, exc_instance);
+  Py_W21_DEBUG(stdout, Py_W21_SUCCESS)
+
+raise_w21_exception_error:
+
+  Py_DECREF(py_xml);
+  Py_DECREF(py_fault);
+  Py_DECREF(py_err);
+  Py_DECREF(exc_instance);
+}
+
+// END PY_W21Exception
+
 static PyModuleDef pyvortex21_module = {
     PyModuleDef_HEAD_INIT,
     .m_name="pyvortex21",
     .m_doc="High performance WITSML 2.1 parser",
     .m_size=-1,
+    .m_free = pyvortex21_free
 };
 
 // BEGIN CONSTANT MANIPULATION
@@ -199,6 +312,31 @@ PyMODINIT_FUNC PyInit_pyvortex21(void)
       Py_W21_DEBUG(stderr, "add_flag_u64: Adding U64 constants error %d", err)
       Py_W21_ERROR("Error \"add_flag_u64\"", NULL)
    }
+
+   Py_W21_DEBUG(stdout, "Creating PyExc_W21Exception ...", m);
+   PyExc_W21Exception = PyErr_NewExceptionWithDoc(
+     "pyvortex21.W21Exception",
+      "Base PyVortex21 exception",
+      PyExc_Exception,
+      NULL
+   );
+
+   if (PyExc_W21Exception == NULL) {
+      Py_DECREF(m);
+      Py_W21_ERROR("Error creating W21Exception\"\n", NULL)
+   }
+
+   Py_W21_DEBUG(stdout, Py_W21_SUCCESS)
+
+   Py_W21_DEBUG(stdout, "Adding PyExc_W21Exception in PyVortex21 moodule ...", m);
+
+   if (PyModule_AddObjectRef(m, "W21Exception", PyExc_W21Exception) < 0) {
+      Py_CLEAR(PyExc_W21Exception);
+      Py_DECREF(m);
+      Py_W21_ERROR("Error adding W21Exception in module PyVortex21\"\n", NULL)
+   }
+
+   Py_W21_DEBUG(stdout, Py_W21_SUCCESS)
 
    return m;
 }
