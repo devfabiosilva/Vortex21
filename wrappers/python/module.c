@@ -12,6 +12,7 @@ typedef struct {
   pthread_mutex_t lock;
   bool lock_init;
   char msg[Py_MSG_SIZE];
+  char msg_xml[Py_MSG_XML_SIZE]
 } Py_W21_CONFIG;
 
 static PyObject *PyExc_W21Exception = NULL;
@@ -50,11 +51,11 @@ static int py_w21_init(PyTypeObject *self, PyObject *args, PyObject *kwds)
   static char *kwlist[] = {"input_rule", "output_rule", "regex_validator_enable", NULL};
 
   unsigned long long input_rule = 0, output_rule = 0;
-  int regex_validator = 1; // 'p' require pointer with object size 4 (int)
+  int regex_validator = 1; // 'p' requires pointer with object size 4 (int)
 
   // "|" -> all optional
   // "K" -> unsigned long long (64-bit unsigned)
-  // "p" -> predicate / booleano
+  // "p" -> predicate / boolean
   if (!PyArg_ParseTupleAndKeywords(
     args, kwds, "|KKp:__init__", kwlist,
     &input_rule, &output_rule, &regex_validator
@@ -116,8 +117,63 @@ static PyObject *c_test(PyObject *self, PyObject *Py_UNUSED(ignored))
    return NULL;
 }
 
+static PyObject *c_read_from_file(PyTypeObject *self, PyObject *args, PyObject *kwds)
+{
+  static char *kwlist[] = {"file_name", NULL};
+  const char *file_name = NULL;
+
+  if (!PyArg_ParseTupleAndKeywords(args, kwds, "s:c_read_from_file", kwlist, &file_name))
+    return NULL;
+
+  int err;
+
+  Py_BEGIN_ALLOW_THREADS
+
+  if (pthread_mutex_lock(&PyW21_LOCK) == 0) {
+
+    w21_recycle(PyGET_CWS_SOAP);
+    err = cw21rd_AutoDetect_from_file(PyGET_CWS_SOAP, file_name);
+
+    PyVORTEX21_CATCH_ERROR_MESSAGE_FROM_GIL
+
+    pthread_mutex_unlock(&PyW21_LOCK);
+
+  } else
+    err = PY_E_READ_FROMFILE_INIT_LOCK_FAILED;
+
+  Py_END_ALLOW_THREADS
+
+  if (err == 0)
+    Py_RETURN_NONE;
+
+  PyVORTEX21_THROW_EXCEPTION("c_read_from_file")
+
+  return NULL;
+}
+
+static PyObject *c_get_error_description(PyTypeObject *self, PyObject *args, PyObject *kwds)
+{
+  static char *kwlist[] = {"error_number", NULL};
+  int error_number = 0;
+
+  if (!PyArg_ParseTupleAndKeywords(args, kwds, "i:c_get_error_description", kwlist, &error_number))
+    return NULL;
+
+  W21_ERROR_DETAIL err_detail, *err_detail_ptr;
+
+  err_detail_ptr = py_w21_error_detail(&err_detail, error_number);
+
+  return Py_BuildValue(
+    "{s:i, s:s, s:s}",
+    "error", err_detail_ptr->err,
+    "tag", err_detail_ptr->tag,
+    "detail", err_detail_ptr->detail
+  );
+}
+
 static PyMethodDef pyvortex21_methods[] = {
     {"test", (PyCFunction)c_test, METH_NOARGS, "test function"},
+    {"read_from_file", (PyCFunction)c_read_from_file, METH_VARARGS|METH_KEYWORDS, "Reads a WITSML 2.1 document from file"},
     {NULL}
 };
 
@@ -154,7 +210,7 @@ static void raise_w21_exception(
 )
 {
   // 1. Instances W21Exception(message)
-  Py_W21_DEBUG(stdout, "Creating W21Exception instance");
+  Py_W21_DEBUG(stdout, "Creating W21Exception instance PyExc_W21Exception %p", PyExc_W21Exception);
   PyObject *exc_instance = PyObject_CallFunction(
     PyExc_W21Exception, "s", message ? message : ""
   );
@@ -242,6 +298,11 @@ static PyModuleDef pyvortex21_module = {
     .m_free = pyvortex21_free
 };
 
+static PyMethodDef pyvortex21_module_functions[] = {
+    {"get_error_description", (PyCFunction)c_get_error_description, METH_VARARGS|METH_KEYWORDS, "Vortex21 error description from a given number"},
+    {NULL}
+};
+
 // BEGIN CONSTANT MANIPULATION
 _Static_assert(sizeof(unsigned long long) >= sizeof(uint64_t), "Vortex21 option bits requires long variable >= 8 bytes");
 
@@ -312,6 +373,17 @@ PyMODINIT_FUNC PyInit_pyvortex21(void)
       Py_W21_DEBUG(stderr, "add_flag_u64: Adding U64 constants error %d", err)
       Py_W21_ERROR("Error \"add_flag_u64\"", NULL)
    }
+
+   Py_W21_DEBUG(stdout, Py_W21_SUCCESS)
+
+   Py_W21_DEBUG(stdout, "Adding functions to pyvortex21 ...")
+   if (PyModule_AddFunctions(m, pyvortex21_module_functions) < 0) {
+     Py_DECREF(m);
+     Py_W21_DEBUG(stderr, "\nCannot add function to mudule pyvortex21\n")
+     Py_W21_ERROR("\nCannot add function to modulemudule pyvortex21\n", NULL)
+   }
+
+   Py_W21_DEBUG(stdout, Py_W21_SUCCESS)
 
    Py_W21_DEBUG(stdout, "Creating PyExc_W21Exception ...", m);
    PyExc_W21Exception = PyErr_NewExceptionWithDoc(

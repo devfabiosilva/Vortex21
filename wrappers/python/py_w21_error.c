@@ -4,32 +4,30 @@
 
 static W21_ERROR_DETAIL py_w21_error_detail_list[] =
 {
-    SET_W21_ERROR_DETAIL(PY_E_UNABLE_TO_PARSE_PARAMETERS, "In/Out: Could not initialize instance due to wrong input parameters") // TODO REMOVE
-    SET_W21_ERROR_DETAIL(PY_E_UNABLE_TO_INITIALIZE_CWS_21_INSTANCE, "In/Out: Unable to initialize WITSML 2.1 instance") // TODO remove
+    SET_W21_ERROR_DETAIL(PY_E_READ_FROMFILE_INIT_LOCK_FAILED, "Python wrapper input: Unable to start reading file due to lock process failed")
     {0, NULL, NULL}
 };
 
 _Static_assert((sizeof(py_w21_error_detail_list)/sizeof(py_w21_error_detail_list[0])) > 1, "py_w21_error_detail_list should not be empty");
 
-static W21_ERROR_DETAIL _py_w21_unknown_error = {
-    .err = 8000,
-    .tag = "<NOT FOUND TAG>",
-    .detail = "Unknown error"
-};
-
-W21_ERROR_DETAIL *py_w21_error_detail(int error)
+W21_ERROR_DETAIL *py_w21_error_detail(W21_ERROR_DETAIL *aux, int error)
 {
-    W21_ERROR_DETAIL *res = w21_get_error_detail(error);
+  W21_ERROR_DETAIL *res = w21_get_error_detail(error);
 
-    if (res)
-        return res;
+  if (res)
+    return res;
 
-    res = &py_w21_error_detail_list[0];
+  res = &py_w21_error_detail_list[0];
 
-    do {
-        if (res->err == error)
-            return res;
-    } while ((++res)->tag);
+  while ((res->err != error) && ((++res)->tag != NULL));
 
-    return &_py_w21_unknown_error;
+  if (res->tag)
+    return res;
+
+  aux->err = error;
+  aux->tag = "<NOT FOUND TAG>";
+  aux->detail = "Unknown error";
+
+  return aux;
 }
+

@@ -17,12 +17,37 @@
 
 #define PyGET_CWS_SOAP ((Py_W21_CONFIG *)self)->soap
 #define PyW21_LOCK ((Py_W21_CONFIG *)self)->lock
+#define PyGET_CONFIG ((W21_CONFIG *)(PyGET_CWS_SOAP->user))
 
-#define Py_MSG_SIZE 512
+#define PyGET_DETAIL_MESSAGE (PyGET_CONFIG->detail_message)
+#define PyGET_DETAIL_MESSAGE_XML (PyGET_CONFIG->detail_message_xml)
+
+#define Py_MSG_SIZE sizeof(((W21_CONFIG *)0)->detail_message)
 #define Py_MSG_LEN (Py_MSG_SIZE - 1)
+#define Py_MSG_XML_SIZE sizeof(((W21_CONFIG *)0)->detail_message_xml)
+#define Py_MSG_XML_LEN (Py_MSG_XML_SIZE - 1)
+
 #define Py_MSG ((Py_W21_CONFIG *)self)->msg
+#define Py_MSG_XML ((Py_W21_CONFIG *)self)->msg_xml
 #define Py_LOCK_INIT ((Py_W21_CONFIG *)self)->lock_init
 #define Py_W21_SUCCESS " SUCCESS"
+
+#define PyVORTEX21_CATCH_ERROR_MESSAGE_FROM_GIL do { \
+  if (err) { \
+    strncpy(Py_MSG, PyGET_DETAIL_MESSAGE, Py_MSG_LEN); \
+    Py_MSG[Py_MSG_LEN] = 0; \
+    strncpy(Py_MSG_XML, PyGET_DETAIL_MESSAGE_XML, Py_MSG_XML_LEN); \
+    Py_MSG_XML[Py_MSG_XML_LEN] = 0; \
+  } \
+} while(0);
+
+#define PyVORTEX21_THROW_EXCEPTION(func) \
+  raise_w21_exception( \
+    func" error. See faultstring for details", \
+    err, \
+    Py_MSG, \
+    Py_MSG_XML \
+  );
 
 #endif
 
