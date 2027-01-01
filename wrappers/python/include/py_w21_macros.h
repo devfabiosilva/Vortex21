@@ -49,13 +49,24 @@
     Py_MSG_XML \
   );
 
-#define PyVORTEX21_THROW_EXCEPTION_MSG(m1, err, m2, m3) \
+#define PyVORTEX21_THROW_EXCEPTION_MSG(err) \
+  W21_ERROR_DETAIL err_detail; \
+\
   raise_w21_exception( \
-    m1, \
+    py_w21_error_detail(&err_detail, err)->detail, \
     err, \
-    m2, \
-    m3 \
+    NULL, \
+    NULL \
   );
+
+#define PyVORTEX21_SET_ERROR_MESSAGE_FROM_GIL(err) do { \
+\
+  W21_ERROR_DETAIL err_detail; \
+\
+  strncpy(Py_MSG, py_w21_error_detail(&err_detail, err)->detail, Py_MSG_LEN); \
+  Py_MSG[Py_MSG_LEN] = 0; \
+  Py_MSG_XML[0] = 0; \
+} while (0);
 
 #endif
 

@@ -111,13 +111,6 @@ static void py_w21_dealloc(PyTypeObject *self)
   Py_TYPE(self)->tp_free((PyObject *)self);
 }
 
-static PyObject *c_test(PyObject *self, PyObject *Py_UNUSED(ignored))
-{
-   //return Py_BuildValue("s", "Hello World test");
-   raise_w21_exception("Test", 1234, "Test A", "Test B");
-   return NULL;
-}
-
 static PyObject *c_read_from_file(PyTypeObject *self, PyObject *args, PyObject *kwds)
 {
   static char *kwlist[] = {"file_name", NULL};
@@ -140,7 +133,7 @@ static PyObject *c_read_from_file(PyTypeObject *self, PyObject *args, PyObject *
     pthread_mutex_unlock(&PyW21_LOCK);
 
   } else
-    err = PY_E_READ_FROMFILE_INIT_LOCK_FAILED;
+    PyVORTEX21_SET_ERROR_MESSAGE_FROM_GIL(PY_E_READ_FROMFILE_INIT_LOCK_FAILED);
 
   Py_END_ALLOW_THREADS
 
@@ -165,13 +158,14 @@ static PyObject *c_get_object_name(PyObject *self, PyObject *Py_UNUSED(ignored))
 
     if (object_name != NULL) {
       py_obj_name = PyUnicode_FromString(object_name);
+      // If py_obj_name is NULL, error will be catched outside using PyVORTEX21_THROW_EXCEPTION_MSG(err = PY_E_GET_OBJECT_NAME_UNICODE_FROM_STRING_FAILED)
     } else
       err = PY_E_GET_OBJECT_NAME_NOT_PARSED_YET_OR_OBJECT_ERROR;
 
     pthread_mutex_unlock(&PyW21_LOCK);
 
   } else
-    err = PY_E_GET_OBJECT_NAME_INIT_LOCK_FAILED;
+    PyVORTEX21_SET_ERROR_MESSAGE_FROM_GIL(PY_E_GET_OBJECT_NAME_INIT_LOCK_FAILED)
 
   Py_END_ALLOW_THREADS
 
@@ -182,16 +176,7 @@ static PyObject *c_get_object_name(PyObject *self, PyObject *Py_UNUSED(ignored))
     err = PY_E_GET_OBJECT_NAME_UNICODE_FROM_STRING_FAILED;
   }
 
-  W21_ERROR_DETAIL err_detail, *err_detail_ptr;
-
-  err_detail_ptr = py_w21_error_detail(&err_detail, err);
-
-  PyVORTEX21_THROW_EXCEPTION_MSG(
-    err_detail_ptr->detail,
-    err,
-    NULL,
-    NULL
-  )
+  PyVORTEX21_THROW_EXCEPTION_MSG(err)
 
   return NULL;
 }
@@ -216,10 +201,60 @@ static PyObject *c_get_error_description(PyTypeObject *self, PyObject *args, PyO
   );
 }
 
+static PyObject *c_parse(PyObject *self, PyObject *Py_UNUSED(ignored))
+{
+  int err;
+  PyObject *py_obj_name = NULL;
+
+  Py_BEGIN_ALLOW_THREADS
+
+  if (pthread_mutex_lock(&PyW21_LOCK) == 0) {
+
+    err = bson_read_AutoDetect21(PyGET_CWS_SOAP);
+
+    if (err == 0) {
+      err = w21_bson_serialize(PyGET_CWS_SOAP);
+      
+      if (err == 0) {
+        struct c_bson_serialized_t *bson_ser = w21_bson_serialize(PyGET_CWS_SOAP);
+
+        if (bson_ser) {
+          py_obj_name = PyByteArray_FromStringAndSize((const char *)bson_ser->bson, bson_ser->bson_size);
+          // If py_obj_name is NULL, error will be catched outside using PyVORTEX21_THROW_EXCEPTION_MSG(PY_E_PARSE_PYTHON_OBJECT_FAILED)
+        } else {
+          // w21_bson_serialize (if error ), message is stored in Vortex21 instance message buffer. We must get err from W21_CONFIG because we MUST catch this information for human readable reason of serialized error (if occurs)
+          err = PyGET_CONFIG->error;
+        }
+      }
+    }
+
+    PyVORTEX21_CATCH_ERROR_MESSAGE_FROM_GIL
+
+    pthread_mutex_unlock(&PyW21_LOCK);
+
+  } else
+    PyVORTEX21_SET_ERROR_MESSAGE_FROM_GIL(PY_E_PARSE_INIT_LOCK_FAILED)
+
+  Py_END_ALLOW_THREADS
+
+  if (err == 0) {
+    if (py_obj_name)
+      return py_obj_name;
+
+    PyVORTEX21_THROW_EXCEPTION_MSG(PY_E_PARSE_PYTHON_OBJECT_FAILED)
+
+    return NULL;
+  }
+
+  PyVORTEX21_THROW_EXCEPTION("c_parse")
+
+  return NULL;
+}
+
 static PyMethodDef pyvortex21_methods[] = {
-    {"test", (PyCFunction)c_test, METH_NOARGS, "test function"},
     {"read_from_file", (PyCFunction)c_read_from_file, METH_VARARGS|METH_KEYWORDS, "Reads a WITSML 2.1 document from file"},
     {"get_object_name", (PyCFunction)c_get_object_name, METH_NOARGS, "Reads WITSML 2.1 object parsed"},
+    {"parse", (PyCFunction)c_parse, METH_NOARGS, "Loads serialized BSON from WITSML 2.1 document"},
     {NULL}
 };
 
