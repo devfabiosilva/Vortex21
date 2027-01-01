@@ -5,6 +5,9 @@
 static W21_ERROR_DETAIL py_w21_error_detail_list[] =
 {
     SET_W21_ERROR_DETAIL(PY_E_READ_FROMFILE_INIT_LOCK_FAILED, "Python wrapper input: Unable to start reading file due to lock process failed")
+    SET_W21_ERROR_DETAIL(PY_E_GET_OBJECT_NAME_INIT_LOCK_FAILED, "Python wrapper output: Unable to start get object name due to lock process failed")
+    SET_W21_ERROR_DETAIL(PY_E_GET_OBJECT_NAME_UNICODE_FROM_STRING_FAILED, "Python wrapper output: Unable to get object name from string. Reason: PyUnicode_FromString return NULL from non NULL C string pointer")
+    SET_W21_ERROR_DETAIL(PY_E_GET_OBJECT_NAME_NOT_PARSED_YET_OR_OBJECT_ERROR, "Python wrapper output: Object not parsed yet or object parsing error")
     {0, NULL, NULL}
 };
 

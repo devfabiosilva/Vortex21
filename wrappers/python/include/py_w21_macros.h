@@ -49,5 +49,13 @@
     Py_MSG_XML \
   );
 
+#define PyVORTEX21_THROW_EXCEPTION_MSG(m1, err, m2, m3) \
+  raise_w21_exception( \
+    m1, \
+    err, \
+    m2, \
+    m3 \
+  );
+
 #endif
 

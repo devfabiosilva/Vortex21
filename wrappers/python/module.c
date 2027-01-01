@@ -34,6 +34,7 @@ static PyObject *py_w21_new(PyTypeObject *type, PyObject *args, PyObject *kwds)
   Py_LOCK_INIT = false;
   PyGET_CWS_SOAP = NULL;
   memset(Py_MSG, 0, sizeof(Py_MSG));
+  memset(Py_MSG_XML, 0, sizeof(Py_MSG_XML));
 
   Py_W21_DEBUG(stdout, "New object self created at %p\n", self)
 
@@ -151,6 +152,50 @@ static PyObject *c_read_from_file(PyTypeObject *self, PyObject *args, PyObject *
   return NULL;
 }
 
+static PyObject *c_get_object_name(PyObject *self, PyObject *Py_UNUSED(ignored))
+{
+  int err = 0;
+  PyObject *py_obj_name = NULL;
+
+  Py_BEGIN_ALLOW_THREADS
+
+  if (pthread_mutex_lock(&PyW21_LOCK) == 0) {
+
+    const char *object_name = w21_get_input_object_name(PyGET_CWS_SOAP);
+
+    if (object_name != NULL) {
+      py_obj_name = PyUnicode_FromString(object_name);
+    } else
+      err = PY_E_GET_OBJECT_NAME_NOT_PARSED_YET_OR_OBJECT_ERROR;
+
+    pthread_mutex_unlock(&PyW21_LOCK);
+
+  } else
+    err = PY_E_GET_OBJECT_NAME_INIT_LOCK_FAILED;
+
+  Py_END_ALLOW_THREADS
+
+  if (err == 0) {
+    if (py_obj_name)
+      return py_obj_name;
+
+    err = PY_E_GET_OBJECT_NAME_UNICODE_FROM_STRING_FAILED;
+  }
+
+  W21_ERROR_DETAIL err_detail, *err_detail_ptr;
+
+  err_detail_ptr = py_w21_error_detail(&err_detail, err);
+
+  PyVORTEX21_THROW_EXCEPTION_MSG(
+    err_detail_ptr->detail,
+    err,
+    NULL,
+    NULL
+  )
+
+  return NULL;
+}
+
 static PyObject *c_get_error_description(PyTypeObject *self, PyObject *args, PyObject *kwds)
 {
   static char *kwlist[] = {"error_number", NULL};
@@ -174,6 +219,7 @@ static PyObject *c_get_error_description(PyTypeObject *self, PyObject *args, PyO
 static PyMethodDef pyvortex21_methods[] = {
     {"test", (PyCFunction)c_test, METH_NOARGS, "test function"},
     {"read_from_file", (PyCFunction)c_read_from_file, METH_VARARGS|METH_KEYWORDS, "Reads a WITSML 2.1 document from file"},
+    {"get_object_name", (PyCFunction)c_get_object_name, METH_NOARGS, "Reads WITSML 2.1 object parsed"},
     {NULL}
 };
 
