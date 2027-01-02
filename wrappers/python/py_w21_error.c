@@ -10,6 +10,8 @@ static W21_ERROR_DETAIL py_w21_error_detail_list[] =
     SET_W21_ERROR_DETAIL(PY_E_GET_OBJECT_NAME_NOT_PARSED_YET_OR_OBJECT_ERROR, "Python wrapper output: Object not parsed yet or object parsing error")
     SET_W21_ERROR_DETAIL(PY_E_PARSE_INIT_LOCK_FAILED, "Python wrapper output: Unable to parse to BSON due to lock process failed")
     SET_W21_ERROR_DETAIL(PY_E_PARSE_PYTHON_OBJECT_FAILED, "Python wrapper output: Unable to parse to BSON. Reason PyByteArray_FromStringAndSize returned NULL")
+    SET_W21_ERROR_DETAIL(PY_E_PARSE_JSON_INIT_LOCK_FAILED, "Python wrapper output: Unable to parse to JSON string due to lock process failed")
+    SET_W21_ERROR_DETAIL(PY_E_PARSE_JSON_PYTHON_OBJECT_FAILED, "Python wrapper output: Unable to parse to JSON string. Reason PyUnicode_FromStringAndSize returned NULL")
     {0, NULL, NULL}
 };
 

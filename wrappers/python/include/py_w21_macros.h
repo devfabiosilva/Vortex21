@@ -18,6 +18,8 @@
 #define PyGET_CWS_SOAP ((Py_W21_CONFIG *)self)->soap
 #define PyW21_LOCK ((Py_W21_CONFIG *)self)->lock
 #define PyGET_CONFIG ((W21_CONFIG *)(PyGET_CWS_SOAP->user))
+//#define PyGET_IN_OBJECT PyGET_CONFIG->in_object
+#define PyGET_IN_BSON PyGET_CONFIG->in_bson
 
 #define PyGET_DETAIL_MESSAGE (PyGET_CONFIG->detail_message)
 #define PyGET_DETAIL_MESSAGE_XML (PyGET_CONFIG->detail_message_xml)

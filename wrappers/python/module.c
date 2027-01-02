@@ -203,39 +203,66 @@ static PyObject *c_get_error_description(PyTypeObject *self, PyObject *args, PyO
 
 static PyObject *c_parse(PyObject *self, PyObject *Py_UNUSED(ignored))
 {
-  int err;
+  int err = 0;
   PyObject *py_obj_name = NULL;
 
+  Py_W21_DEBUG(stdout, "\nc_parse: Entering Py_BEGIN_ALLOW_THREADS ...")
   Py_BEGIN_ALLOW_THREADS
 
+  Py_W21_DEBUG(stdout, Py_W21_SUCCESS)
+
+  Py_W21_DEBUG(stdout, "\nc_parse: Trying lock ...")
   if (pthread_mutex_lock(&PyW21_LOCK) == 0) {
 
-    err = bson_read_AutoDetect21(PyGET_CWS_SOAP);
+    Py_W21_DEBUG(stdout, Py_W21_SUCCESS)
+
+    if (PyGET_IN_BSON == NULL) {
+      Py_W21_DEBUG(stdout, "\nc_parse: Transform WITSML 2.1 to C struct alloc'd object to BSON ...")
+      err = bson_read_AutoDetect21(PyGET_CWS_SOAP);
+    }
+#ifdef PY_DEBUG_W21
+    else
+      Py_W21_DEBUG(stdout, "\nc_parse: bson read already alloc'd. Ignoring transformation")
+#endif
 
     if (err == 0) {
-      err = w21_bson_serialize(PyGET_CWS_SOAP);
-      
-      if (err == 0) {
-        struct c_bson_serialized_t *bson_ser = w21_bson_serialize(PyGET_CWS_SOAP);
+      Py_W21_DEBUG(stdout, "\nc_parse: Call w21_bson_serialize to transform BSON object to BSON serialized byte array ...")
+      struct c_bson_serialized_t *bson_ser = w21_bson_serialize(PyGET_CWS_SOAP);
 
-        if (bson_ser) {
-          py_obj_name = PyByteArray_FromStringAndSize((const char *)bson_ser->bson, bson_ser->bson_size);
-          // If py_obj_name is NULL, error will be catched outside using PyVORTEX21_THROW_EXCEPTION_MSG(PY_E_PARSE_PYTHON_OBJECT_FAILED)
-        } else {
-          // w21_bson_serialize (if error ), message is stored in Vortex21 instance message buffer. We must get err from W21_CONFIG because we MUST catch this information for human readable reason of serialized error (if occurs)
-          err = PyGET_CONFIG->error;
-        }
+      Py_W21_DEBUG(stdout, Py_W21_SUCCESS)
+
+      if (bson_ser) {
+        Py_W21_DEBUG(stdout, "\nc_parse: Copy %zu bytes to Python byte array  ...", bson_ser->bson_size)
+        py_obj_name = PyByteArray_FromStringAndSize((const char *)bson_ser->bson, (Py_ssize_t)bson_ser->bson_size);
+        // If py_obj_name is NULL, error will be catched outside using PyVORTEX21_THROW_EXCEPTION_MSG(PY_E_PARSE_PYTHON_OBJECT_FAILED)
+      } else {
+
+        Py_W21_DEBUG(stderr, "\nc_parse: w21_bson_serialize returned NULL. Catching error ...")
+        // w21_bson_serialize (if error ), message is stored in Vortex21 instance message buffer. We must get err from W21_CONFIG because we MUST catch this information for human readable reason of serialized error (if occurs)
+        err = PyGET_CONFIG->error;
       }
     }
+#ifdef PY_DEBUG_W21
+    else
+      Py_W21_DEBUG(stderr, "\nc_parse: Failed to create BSON serialized. Error: %d", err)
+#endif
 
     PyVORTEX21_CATCH_ERROR_MESSAGE_FROM_GIL
 
+    Py_W21_DEBUG(stdout, "\nc_parse: Unlock ...")
+
     pthread_mutex_unlock(&PyW21_LOCK);
 
-  } else
-    PyVORTEX21_SET_ERROR_MESSAGE_FROM_GIL(PY_E_PARSE_INIT_LOCK_FAILED)
+    Py_W21_DEBUG(stdout, Py_W21_SUCCESS)
 
+  } else {
+    Py_W21_DEBUG(stderr, "\nc_parse: Lock failed. Catching error ...")
+    PyVORTEX21_SET_ERROR_MESSAGE_FROM_GIL(PY_E_PARSE_INIT_LOCK_FAILED)
+  }
+
+  Py_W21_DEBUG(stdout, "\nc_parse: Exiting Py_BEGIN_ALLOW_THREADS ...")
   Py_END_ALLOW_THREADS
+  Py_W21_DEBUG(stdout, Py_W21_SUCCESS)
 
   if (err == 0) {
     if (py_obj_name)
@@ -251,10 +278,58 @@ static PyObject *c_parse(PyObject *self, PyObject *Py_UNUSED(ignored))
   return NULL;
 }
 
+static PyObject *c_parse_json(PyObject *self, PyObject *Py_UNUSED(ignored))
+{
+  int err = 0;
+  PyObject *py_obj_name = NULL;
+
+  Py_BEGIN_ALLOW_THREADS
+
+  if (pthread_mutex_lock(&PyW21_LOCK) == 0) {
+
+    if (PyGET_IN_BSON == NULL)
+      err = bson_read_AutoDetect21(PyGET_CWS_SOAP);
+
+    if (err == 0) {
+      struct c_json_str_t *json = w21_get_json(PyGET_CWS_SOAP);
+
+      if (json) {
+        py_obj_name = PyUnicode_FromStringAndSize((const char *)json->json, json->json_len);
+        // If py_obj_name is NULL, error will be catched outside using PyVORTEX21_THROW_EXCEPTION_MSG(PY_E_PARSE_JSON_PYTHON_OBJECT_FAILED)
+      } else {
+        // w21_get_json (if error ), message is stored in Vortex21 instance message buffer. We must get err from W21_CONFIG because we MUST catch this information for human readable reason of string error (if occurs)
+        err = PyGET_CONFIG->error;
+      }
+    }
+
+    PyVORTEX21_CATCH_ERROR_MESSAGE_FROM_GIL
+
+    pthread_mutex_unlock(&PyW21_LOCK);
+
+  } else
+    PyVORTEX21_SET_ERROR_MESSAGE_FROM_GIL(PY_E_PARSE_JSON_INIT_LOCK_FAILED)
+
+  Py_END_ALLOW_THREADS
+
+  if (err == 0) {
+    if (py_obj_name)
+      return py_obj_name;
+
+    PyVORTEX21_THROW_EXCEPTION_MSG(PY_E_PARSE_JSON_PYTHON_OBJECT_FAILED)
+
+    return NULL;
+  }
+
+  PyVORTEX21_THROW_EXCEPTION("c_parse_json")
+
+  return NULL;
+}
+
 static PyMethodDef pyvortex21_methods[] = {
     {"read_from_file", (PyCFunction)c_read_from_file, METH_VARARGS|METH_KEYWORDS, "Reads a WITSML 2.1 document from file"},
     {"get_object_name", (PyCFunction)c_get_object_name, METH_NOARGS, "Reads WITSML 2.1 object parsed"},
     {"parse", (PyCFunction)c_parse, METH_NOARGS, "Loads serialized BSON from WITSML 2.1 document"},
+    {"parse_json", (PyCFunction)c_parse_json, METH_NOARGS, "Loads JSON string from WITSML 2.1 document"},
     {NULL}
 };
 
